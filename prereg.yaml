@@ -1,0 +1,10 @@
+# Pass marks, fixed before the real data is downloaded (same idea as qr/prereg.py in quant-research).
+# Changing a number after seeing results is allowed only if you say so in the presentation.
+question: Does choosing weights with an optimiser beat simpler ways of holding the same Hong Kong assets?
+expectation: Probably not by much. Most of the result should come from the assets and limits, not the optimiser.
+gates:
+  vol_max: 0.30             # realised volatility stays near the 25% cap
+  dsr_min: 0.95             # Sharpe survives correction for the number of settings tried
+  random_p_max: 0.05        # beats at least 95% of random portfolios that obey the same limits
+  mc_drawdown_min: -0.45    # 1-in-20 bad year loses no more than 45% peak to trough
+  holdout_drawdown_min: -0.35

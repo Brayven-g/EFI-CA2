@@ -1,0 +1,195 @@
+"""python run.py --demo      simulated data, no internet
+python run.py             real prices, tests stop before 2026
+python run.py --holdout   opens 2026: do this once, after freezing config.yaml and prereg.yaml"""
+import argparse
+import hashlib
+import itertools
+import json
+from datetime import datetime
+
+import numpy as np
+import pandas as pd
+
+from hkp import backtest as bt
+from hkp import charts
+from hkp.data import ROOT, load_config, load_real, simulate
+from hkp.optimise import Limits, covariance, frontier, history_returns, max_return
+
+pct = "{:.1%}".format
+
+
+def md(df, fmt):
+    head = "| | " + " | ".join(map(str, df.columns)) + " |\n|" + "---|" * (len(df.columns) + 1) + "\n"
+    return head + "\n".join(f"| {i} | " + " | ".join(fmt(c, v) for c, v in row.items()) + " |"
+                            for i, row in df.iterrows()) + "\n"
+
+
+def cell(c, v):
+    return v if isinstance(v, str) else f"{v:.2f}" if c in ("Sharpe", "Sharpe difference") else pct(v)
+
+
+def open_holdout(key):
+    """Log each opening. A second look with different settings is no longer an unseen test."""
+    path = ROOT / "holdout_log.json"
+    log = json.loads(path.read_text()) if path.exists() else []
+    clean = all(e["settings"] == key for e in log)
+    log.append({"when": datetime.now().isoformat(timespec="seconds"), "settings": key})
+    path.write_text(json.dumps(log, indent=1))
+    return clean
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--demo", action="store_true", help="simulated data")
+    ap.add_argument("--holdout", action="store_true", help="open the 2026 holdout")
+    ap.add_argument("--refresh", action="store_true", help="download prices again")
+    args = ap.parse_args(argv)
+
+    cfg, gates = load_config()
+    lim, b = Limits(cfg), cfg["backtest"]
+    names, cost, rf = lim.names, b["cost"], b["cash_rate"]
+    full = simulate(cfg) if args.demo else load_real(cfg, args.refresh)
+    dev = full[full.index < cfg["holdout_start"]]
+    use = full if args.holdout else dev
+    split = len(dev)
+    out = ROOT / ("outputs_demo" if args.demo else "outputs")
+    out.mkdir(exist_ok=True)
+
+    # 1. Try each setting on the development years; the winner is fixed before 2026 is touched.
+    combos = list(itertools.product(cfg["grid"]["lookback_weeks"], cfg["grid"]["shrink"]))
+    warm = max(cfg["grid"]["lookback_weeks"]) + 1          # +1 leaves room for the one-week delay test
+    if split < warm + 104:
+        raise SystemExit("Not enough history before the holdout for a fair test (needs about 5 years).")
+    xd = dev[names].values
+    trials = {c: bt.sharpe(bt.hold(xd, bt.walk_forward(dev, lim, cfg, *c, warm), cost)[0], rf) for c in combos}
+    pick = max(trials, key=trials.get)
+
+    # 2. The chosen setting against simple alternatives.
+    x = use[names].values
+    targets = bt.walk_forward(use, lim, cfg, *pick, warm)
+    ours, _ = bt.hold(x, targets, cost)
+    even = {t: np.full(len(names), 1 / len(names)) for t in targets}
+    streams = {"Optimised": ours, "Equal weights": bt.hold(x, even, cost)[0], "Tracker Fund": use["_BENCH"].values[warm:]}
+    n_dev = split - warm
+    d = {k: v[:n_dev] for k, v in streams.items()}
+    perf = pd.DataFrame({k: bt.metrics(v, rf) for k, v in d.items()}).T
+
+    # 3. Is it skill, luck or fragile?
+    reb = [t for t in targets if t < split]
+    rand = bt.random_portfolios(xd, lim, reb, cost, rf)
+    p_rand = (1 + (rand >= perf.loc["Optimised", "Sharpe"]).sum()) / (len(rand) + 1)
+    dsr = bt.deflated_sharpe(d["Optimised"], list(trials.values()), rf)
+    mc = bt.monte_carlo(d["Optimised"])
+    dev_t = {t: targets[t] for t in reb}
+    late = bt.walk_forward(dev, lim, cfg, *pick, warm, delay=1)
+    checks = pd.DataFrame({
+        "As tested": bt.metrics(d["Optimised"], rf),
+        "Trading costs doubled": bt.metrics(bt.hold(xd, dev_t, 2 * cost)[0], rf),
+        "Weights one week late": bt.metrics(bt.hold(xd, late, cost)[0], rf)}).T
+    lv = cfg["leverage"]
+    levered = {}
+    for L in lv["levels"]:
+        r, call = bt.hold(xd, dev_t, cost, L, b["borrow_rate"], lv["margin_call"])
+        levered[f"{L:g}x"] = {**bt.metrics(r, rf), "Margin call": "no" if call is None else str(dev.index[call].date())}
+    levered = pd.DataFrame(levered).T
+
+    # 4. Today's weights: recent risk, history and the group's views.
+    recent = use[names].values[-pick[0]:]
+    cov = covariance(recent)
+    view = np.array([a["view"] for a in cfg["assets"].values()])
+    cash_now = cfg["assets"]["CASH"]["view"]
+    hist = history_returns(recent, cov, cash_now, cfg["prior_sharpe"], pick[1])
+    mu = cfg["view_weight"] * view + (1 - cfg["view_weight"]) * hist
+    w, reachable = max_return(mu, cov, lim, cfg["vol_cap"])
+    vol, ret = float(np.sqrt(w @ cov @ w)), float(mu @ w)
+    risk = w * (cov @ w) / vol**2
+    labels = [a["name"] for a in cfg["assets"].values()]
+    table = pd.DataFrame({"Weight": w, "Share of risk": risk, "Expected return": mu}, index=labels)
+    st = bt.stress(w, use, cfg, names)
+
+    # 5. Pass marks from prereg.yaml.
+    sh = perf["Sharpe"]
+    verdict = [
+        ("Volatility stays near the cap", pct(perf.loc["Optimised", "Volatility"]), f"at most {pct(gates['vol_max'])}",
+         perf.loc["Optimised", "Volatility"] <= gates["vol_max"]),
+        ("Sharpe beats equal weights", f"{sh['Optimised']:.2f} vs {sh['Equal weights']:.2f}", "higher", sh["Optimised"] > sh["Equal weights"]),
+        ("Sharpe beats the Tracker Fund", f"{sh['Optimised']:.2f} vs {sh['Tracker Fund']:.2f}", "higher", sh["Optimised"] > sh["Tracker Fund"]),
+        ("Beats random portfolios (p-value)", f"{p_rand:.3f}", f"at most {gates['random_p_max']}", p_rand <= gates["random_p_max"]),
+        (f"Survives having tried {len(combos)} settings (DSR)", f"{dsr:.2f}", f"at least {gates['dsr_min']}", dsr >= gates["dsr_min"]),
+        ("1-in-20 bad year, worst fall", pct(mc["1-in-20 bad year, worst fall"]), f"no worse than {pct(gates['mc_drawdown_min'])}",
+         mc["1-in-20 bad year, worst fall"] >= gates["mc_drawdown_min"])]
+    hold_md = "Not opened yet. Freeze the settings, then run `python run.py --holdout` once.\n"
+    if args.holdout:
+        key = hashlib.sha256(((ROOT / "config.yaml").read_bytes() + (ROOT / "prereg.yaml").read_bytes()).replace(b"\r\n", b"\n")).hexdigest()[:12]
+        clean = True if args.demo else open_holdout(key)
+        h = pd.DataFrame({k: bt.metrics(v[n_dev:], rf) for k, v in streams.items()}).T
+        dd = h.loc["Optimised", "Worst fall"]
+        verdict.append(("2026 holdout, worst fall", pct(dd), f"no worse than {pct(gates['holdout_drawdown_min'])}", dd >= gates["holdout_drawdown_min"]))
+        hold_md = md(h, cell) + "\nOne year is a sanity check, not proof.\n"
+        if not clean:
+            hold_md += "\n**The settings changed after 2026 was first opened, so this is no longer an unseen test. Say so if asked.**\n"
+
+    charts.weights(w, labels, out / "1_weights.png", args.demo)
+    charts.frontier(frontier(mu, cov, lim), [(n, np.sqrt(cov[i, i]), mu[i]) for i, n in enumerate(names)],
+                    (vol, ret), cfg["vol_cap"], out / "2_frontier.png", args.demo)
+    charts.growth(use.index[warm:], streams, {k: bt.drawdown(v) for k, v in streams.items()}, out / "3_growth.png",
+                  args.demo, dev.index[-1] if args.holdout else None)
+    charts.stress(st, out / "4_stress.png", args.demo)
+    table.to_csv(out / "weights.csv")
+
+    trial_md = pd.DataFrame([{"Weeks of history": str(k[0]), "Pull towards neutral": f"{k[1]:.0%}", "Sharpe": v,
+                              "Chosen": "yes" if k == pick else ""} for k, v in trials.items()], index=range(1, len(trials) + 1))
+    cap_note = "" if reachable else "\n**The volatility cap cannot be met inside these limits, so this is the lowest-risk allowed portfolio.**\n"
+    report = f"""# Higher-risk Hong Kong portfolio
+{"**SIMULATED DATA. Every number below is made up to test the code. Do not present it.**" if args.demo else ""}
+
+Weights use data to {use.index[-1].date()}. Test period {dev.index[warm].date()} to {dev.index[-1].date()} ({n_dev} weeks).
+
+## Pass marks set in advance
+
+{md(pd.DataFrame([{"Check": a, "Result": r, "Needed": n, "Verdict": "PASS" if ok else "FAIL"} for a, r, n, ok in verdict], index=range(1, len(verdict) + 1)), cell)}
+## Weights
+
+{md(table, cell)}{cap_note}
+Expected return {pct(ret)} a year and volatility {pct(vol)}. These depend on the views in `config.yaml`.
+
+## Walk-forward test, before 2026
+
+{md(perf, cell)}
+The test uses price history only, never today's views, so it checks the method and not the exact weights above.
+
+## Does it break easily?
+
+{md(checks, cell)}
+## Settings tried
+
+{md(trial_md, cell)}
+## Possible one-year outcomes
+
+{md(pd.DataFrame({"Value": mc}), cell)}
+## Stress tests
+
+{md(st, cell)}
+## Borrowing
+
+{md(levered, cell)}
+## 2026 holdout
+
+{hold_md}
+## Limits of this test
+
+- The assets were chosen today, knowing which survived. That flatters the backtest.
+- Before the ETFs listed, tech uses KWEB (US-listed China internet shares) and bitcoin uses BTC-USD.
+- Cash and borrowing rates are fixed averages, not the actual rates of each year.
+- Shock sizes and expected-return views are assumptions.
+"""
+    (out / "report.md").write_text(report, encoding="utf-8")
+    print(table.map(pct).to_string(), f"\n\nExpected {pct(ret)}, volatility {pct(vol)}\n")
+    for a, r, n, ok in verdict:
+        print(f"{'PASS' if ok else 'FAIL'}  {a}: {r} (needed {n})")
+    print(f"\nReport and charts: {out}")
+    return {"w": w, "vol": vol, "perf": perf, "verdict": verdict, "out": out}
+
+
+if __name__ == "__main__":
+    main()

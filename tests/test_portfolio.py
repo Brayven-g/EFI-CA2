@@ -1,0 +1,227 @@
+"""No internet needed. Simulated data or numbers small enough to check by hand."""
+import copy
+import sys
+import types
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import run
+from hkp import backtest as bt
+from hkp import data
+from hkp.optimise import Limits, covariance, history_returns, max_return, min_variance
+
+CFG, GATES = data.load_config()
+LIM = Limits(CFG)
+SIM = data.simulate(CFG)
+
+
+def test_config_is_consistent():
+    for s in CFG["shocks"].values():
+        assert set(s) == set(CFG["assets"])
+    assert LIM.ok(LIM.vertex(np.ones(len(LIM.lo))))
+
+
+def test_impossible_limits_give_a_clear_error():
+    cfg = copy.deepcopy(CFG)
+    cfg["groups"]["equity"] = [0.95, 1.0]
+    with pytest.raises(ValueError, match="contradict"):
+        Limits(cfg).vertex(np.ones(len(LIM.lo)))
+
+
+# ---- optimiser
+@pytest.mark.parametrize("cap", [0.16, 0.18, 0.20, 0.25])
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_optimiser_obeys_limits_and_beats_random_search(cap, seed):
+    r = data.simulate(CFG, seed=seed)[LIM.names].values[:156]
+    cov = covariance(r)
+    mu = history_returns(r, cov, 0.02, 0.3, 0.75)
+    w, ok = max_return(mu, cov, LIM, cap)
+    assert LIM.ok(w, 1e-5)
+    if not ok:
+        return
+    assert np.sqrt(w @ cov @ w) <= cap + 1e-4
+    rng = np.random.default_rng(seed)
+    others = np.array([LIM.random(rng) for _ in range(500)])
+    allowed = others[np.sqrt(np.einsum("ij,jk,ik->i", others, cov, others)) <= cap]
+    assert not len(allowed) or mu @ w >= (allowed @ mu).max() - 1e-5
+
+
+def test_two_asset_minimum_variance_matches_the_formula():
+    cfg = {"assets": {k: {"min": 0, "max": 1, "group": "g"} for k in "ab"}, "groups": {}}
+    w = min_variance(np.diag([0.04, 0.09]), Limits(cfg))
+    assert w == pytest.approx([9 / 13, 4 / 13], abs=1e-4)
+
+
+def test_unreachable_cap_is_reported():
+    cov = covariance(SIM[LIM.names].values[:156])
+    assert max_return(np.ones(len(cov)), cov, LIM, 0.01)[1] is False
+
+
+def test_covariance_matches_scikit_learn():
+    LedoitWolf = pytest.importorskip("sklearn.covariance").LedoitWolf
+    r = SIM[LIM.names].values[:156][:, :9]
+    z = (r - r.mean(0)) / r.std(0)
+    ours = covariance(r) / np.outer(r.std(0), r.std(0)) / 52
+    assert ours == pytest.approx(LedoitWolf(assume_centered=True).fit(z).covariance_, abs=1e-8)
+
+
+# ---- backtest
+def test_weights_never_use_the_future():
+    warm = 160
+    a = bt.walk_forward(SIM, LIM, CFG, 156, 0.5, warm)
+    t = sorted(a)[4]
+    changed = SIM.copy()
+    changed.iloc[t:] = 0.5 * changed.iloc[t:].values[::-1]
+    b = bt.walk_forward(changed, LIM, CFG, 156, 0.5, warm)
+    for k in a:
+        if k <= t:
+            assert np.array_equal(a[k], b[k])
+    assert any(not np.allclose(a[k], b[k]) for k in a if k > t)
+
+
+def test_delay_uses_older_data():
+    warm = 160
+    changed = SIM.copy()
+    changed.iloc[warm - 1] = 0.2
+    a, b = (bt.walk_forward(d, LIM, CFG, 104, 0.5, warm, delay=1)[warm] for d in (SIM, changed))
+    assert np.array_equal(a, b)
+
+
+def test_buy_and_hold_drifts():
+    r, _ = bt.hold(np.array([[1.0, 0.0], [1.0, 0.0]]), {0: np.array([0.5, 0.5])}, 0)
+    assert np.prod(1 + r) == pytest.approx(2.5)               # 0.5 -> 2.0, plus 0.5
+
+
+def test_costs_by_hand():
+    r, _ = bt.hold(np.zeros((1, 1)), {0: np.array([1.0])}, 0.01)
+    assert r[0] == pytest.approx(1 / 1.01 - 1)                 # buy P and pay 1% of P out of 1
+    w = {t: LIM.vertex(np.arange(10) * (-1) ** (t // 13)) for t in range(0, 200, 13)}
+    ends = [np.prod(1 + bt.hold(SIM[LIM.names].values[:200], w, c)[0]) for c in (0, 0.002, 0.004)]
+    assert ends[0] > ends[1] > ends[2]
+
+
+def test_leverage_by_hand():
+    r, call = bt.hold(np.array([[0.10]]), {0: np.array([1.0])}, 0, lev=1.5, borrow=0.052)
+    assert r[0] == pytest.approx(1.5 * 0.10 - 0.5 * 0.001) and call is None
+
+
+def test_margin_call_sells_everything():
+    r, call = bt.hold(np.array([[-0.5], [1.0]]), {0: np.array([1.0])}, 0, lev=1.5)
+    assert call == 0 and r[0] == pytest.approx(-0.75) and r[1] == 0
+
+
+def test_metrics_by_hand():
+    m = bt.metrics(np.array([0.10, -0.50, 0.20]), 0.0)
+    assert m["Worst fall"] == pytest.approx(-0.5)
+    assert bt.drawdown([-0.2])[0] == pytest.approx(-0.2)      # a loss in week one still counts
+
+
+# ---- luck checks
+def test_random_portfolios_obey_the_limits():
+    rng = np.random.default_rng(0)
+    assert all(LIM.ok(LIM.random(rng)) for _ in range(200))
+
+
+def test_deflated_sharpe_falls_as_more_settings_are_tried():
+    r = np.random.default_rng(1).normal(0.004, 0.02, 300)
+    one, six, many = (bt.deflated_sharpe(r, np.linspace(0.9, 1.1, n), 0) for n in (1, 6, 100))
+    assert one > six > many
+
+
+def test_monte_carlo_of_constant_gains_never_loses():
+    m = bt.monte_carlo(np.full(100, 0.001), n=50)
+    assert m["Chance of losing money in a year"] == 0 and m["1-in-20 bad year, worst fall"] == 0
+
+
+def test_stress_by_hand():
+    w = np.zeros(len(LIM.names))
+    w[LIM.names.index("TECH")] = 1
+    t = bt.stress(w, SIM, CFG, LIM.names)
+    assert t.loc["AI crash", "1x"] == pytest.approx(CFG["shocks"]["AI crash"]["TECH"])
+    assert t.loc["AI crash", "1.5x"] == pytest.approx(1.5 * CFG["shocks"]["AI crash"]["TECH"])
+
+
+# ---- data
+def test_splice_switches_once():
+    i = range(4)
+    s = data.splice(pd.Series([np.nan, np.nan, 3, 4], i), pd.Series([1, 2, 9, 9.0], i))
+    assert list(s) == [1, 2, 3, 4]
+
+
+def test_unfinished_week_is_dropped():
+    px = pd.DataFrame({"a": range(1, 12)}, index=pd.bdate_range("2026-01-05", periods=11))
+    assert data.to_weekly(px, "2026-01-20").index[-1] == pd.Timestamp("2026-01-16")
+    assert data.to_weekly(px, "2026-01-16").index[-1] == pd.Timestamp("2026-01-09")
+
+
+def fake_yahoo(seen):
+    """Stands in for yfinance: same table layout, with late listings and Hong Kong holidays."""
+    def download(tickers, start, auto_adjust, progress):
+        assert auto_adjust                                     # dividends must be included
+        seen.append(tickers)
+        rng = np.random.default_rng(3)
+        days = pd.date_range(start, "2026-12-18")
+        px = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0002, 0.011, (len(days), len(tickers))), 0)), days, tickers)
+        px["HKD=X"] = 7.8
+        px.loc[days.dayofweek >= 5, [t for t in tickers if t != "BTC-USD"]] = np.nan
+        px.loc[: "2020-08-27", "3033.HK"] = np.nan
+        px.loc[: "2024-04-29", "3042.HK"] = np.nan
+        px.loc["2023-01-23":"2023-01-25", [t for t in tickers if t.endswith(".HK")]] = np.nan
+        px.columns = pd.MultiIndex.from_product([["Close"], tickers])
+        return px
+    return types.SimpleNamespace(download=download)
+
+
+@pytest.fixture
+def sandbox(tmp_path, monkeypatch):
+    for f in ("config.yaml", "prereg.yaml"):
+        (tmp_path / f).write_bytes((data.ROOT / f).read_bytes())
+    monkeypatch.setattr(data, "ROOT", tmp_path)
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    monkeypatch.setattr(run.bt, "random_portfolios", lambda *a, **k: np.zeros(10))
+    seen = []
+    monkeypatch.setitem(sys.modules, "yfinance", fake_yahoo(seen))
+    return tmp_path, seen
+
+
+def test_real_path_end_to_end(sandbox):
+    root, seen = sandbox
+    a = run.main([])
+    assert LIM.ok(a["w"], 1e-5) and a["vol"] <= CFG["vol_cap"] + 1e-4
+    text = (a["out"] / "report.md").read_text(encoding="utf-8")
+    assert "SIMULATED" not in text and "nan" not in text and "Not opened yet" in text
+    assert not (root / "holdout_log.json").exists()
+    for f in ("1_weights", "2_frontier", "3_growth", "4_stress"):
+        assert (a["out"] / f"{f}.png").stat().st_size > 10_000
+
+    # Scrambling 2026 must change nothing while the holdout is closed.
+    cache = root / "data" / "prices.csv"
+    px = pd.read_csv(cache, index_col=0, parse_dates=True, float_precision="round_trip")
+    px.loc["2026-01-05":] *= np.linspace(1, 3, len(px.loc["2026-01-05":]))[:, None]
+    px.to_csv(cache)
+    b = run.main([])
+    assert len(seen) == 1                                      # second run used the saved prices
+    assert np.array_equal(a["w"], b["w"]) and a["perf"].equals(b["perf"])
+
+
+def test_reopening_the_holdout_with_new_settings_is_flagged(sandbox):
+    root, _ = sandbox
+    read = lambda: (root / "outputs" / "report.md").read_text(encoding="utf-8")
+    run.main(["--holdout"])
+    assert "no longer an unseen test" not in read()
+    (root / "config.yaml").write_text((root / "config.yaml").read_text(encoding="utf-8").replace("vol_cap: 0.25", "vol_cap: 0.24"), encoding="utf-8")
+    run.main(["--holdout"])
+    assert "no longer an unseen test" in read()
+
+
+def test_missing_ticker_stops_with_a_message(sandbox, monkeypatch):
+    fake = fake_yahoo([])
+    def broken(**k):
+        px = fake.download(k.pop("tickers"), **k)
+        px[("Close", "0388.HK")] = np.nan
+        return px
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(download=lambda t, **k: broken(tickers=t, **k)))
+    with pytest.raises(SystemExit, match="0388.HK"):
+        run.main([])
