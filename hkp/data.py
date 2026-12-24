@@ -23,6 +23,19 @@ def to_weekly(prices: pd.DataFrame, today=None) -> pd.DataFrame:
     return last[last.index < today].pct_change(fill_method=None)
 
 
+def drop_bad_ticks(px: pd.DataFrame) -> pd.DataFrame:
+    """Blank a single price that more than halves or doubles and is undone at the next quote: a data error."""
+    px = px.copy()
+    for t in px:
+        s = px[t].dropna()
+        a, b = s / s.shift(), s / s.shift(-1)
+        bad = s.index[((a > 2) & (b > 2)) | ((a < 0.5) & (b < 0.5))]
+        for d in bad:
+            print(f"Warning: ignored bad price {t} {d.date()}: {s[d]:g}")
+        px.loc[bad, t] = np.nan
+    return px
+
+
 def splice(main: pd.Series, proxy: pd.Series) -> pd.Series:
     """Main ticker's returns where they exist, the proxy's before the main ticker listed. Never the proxy after."""
     first = main.first_valid_index()
@@ -50,7 +63,7 @@ def load_real(cfg, refresh=False):
     lost = [t for t in tickers if t not in px]
     if lost:
         raise SystemExit(f"{lost} not in data/prices.csv. Rerun with --refresh.")
-    r = to_weekly(px)
+    r = to_weekly(drop_bad_ticks(px))
     out = {}
     for k, a in cfg["assets"].items():
         if a["ticker"] is None:

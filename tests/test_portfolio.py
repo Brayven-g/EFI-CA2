@@ -9,7 +9,7 @@ import pytest
 
 import run
 from hkp import backtest as bt
-from hkp import data
+from hkp import data, optimise
 from hkp.optimise import Limits, covariance, history_returns, max_return, min_variance
 
 CFG, GATES = data.load_config()
@@ -65,6 +65,23 @@ def test_covariance_matches_scikit_learn():
     z = (r - r.mean(0)) / r.std(0)
     ours = covariance(r) / np.outer(r.std(0), r.std(0)) / 52
     assert ours == pytest.approx(LedoitWolf(assume_centered=True).fit(z).covariance_, abs=1e-8)
+
+
+def test_optimiser_retries_when_the_solver_stalls(monkeypatch):
+    """Regression: SLSQP could stop with 'Positive directional derivative for linesearch' and end the run."""
+    real, calls = optimise.minimize, []
+    def stalls_once(*a, **k):
+        calls.append(1)
+        s = real(*a, **k)
+        if len(calls) == 1:
+            s.success, s.message = False, "Positive directional derivative for linesearch"
+        return s
+    cov = covariance(SIM[LIM.names].values[:156])
+    expected = min_variance(cov, LIM)
+    monkeypatch.setattr(optimise, "minimize", stalls_once)
+    w = min_variance(cov, LIM)
+    assert len(calls) == 2 and LIM.ok(w, 1e-5)
+    assert w @ cov @ w == pytest.approx(expected @ cov @ expected, rel=1e-4)
 
 
 # ---- backtest
@@ -148,6 +165,14 @@ def test_splice_switches_once():
     i = range(4)
     s = data.splice(pd.Series([np.nan, np.nan, 3, 4], i), pd.Series([1, 2, 9, 9.0], i))
     assert list(s) == [1, 2, 3, 4]
+
+
+def test_bad_tick_is_ignored_but_a_real_crash_is_kept():
+    px = pd.DataFrame({"glitch": [5.4, 5.5, 0.7, 5.4, 5.7], "crash": [5.4, 5.5, 2.0, 2.1, 2.0]},
+                      index=pd.bdate_range("2026-01-05", periods=5))
+    out = data.drop_bad_ticks(px)
+    assert np.isnan(out["glitch"].iloc[2]) and out["glitch"].notna().sum() == 4
+    assert out["crash"].equals(px["crash"])
 
 
 def test_unfinished_week_is_dropped():

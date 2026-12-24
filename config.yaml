@@ -15,7 +15,7 @@ assets:
   LINK:    {ticker: "0823.HK", name: "Link REIT",               group: reit,   min: 0.05, max: 0.10, view: 0.080}
   GOLD:    {ticker: "2840.HK", name: "SPDR Gold Shares",        group: gold,   min: 0.05, max: 0.10, view: 0.050, proxy: "GC=F",    proxy_usd: true}
   BITCOIN: {ticker: "3042.HK", name: "ChinaAMC Bitcoin ETF",    group: crypto, min: 0.00, max: 0.05, view: 0.150, proxy: "BTC-USD", proxy_usd: true}
-  BONDS:   {ticker: "2819.HK", name: "ABF HK Bond Index Fund",  group: bond,   min: 0.05, max: 0.15, view: 0.035}
+  BONDS:   {ticker: "2819.HK", name: "ABF HK Bond Index Fund",  group: bond,   min: 0.05, max: 0.15, view: 0.035, proxy: "3141.HK"}  # Yahoo has 2819 only from Apr 2024
   CASH:    {ticker: null,      name: "HKD cash",                group: cash,   min: 0.00, max: 0.10, view: 0.030}
 
 groups:                          # core and satellite

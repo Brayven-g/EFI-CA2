@@ -180,6 +180,7 @@ The test uses price history only, never today's views, so it checks the method a
 
 - The assets were chosen today, knowing which survived. That flatters the backtest.
 - Before the ETFs listed, tech uses KWEB (US-listed China internet shares) and bitcoin uses BTC-USD.
+- Before April 2024 the bond fund uses 3141.HK (Asia USD investment-grade bonds), a weak match.
 - Cash and borrowing rates are fixed averages, not the actual rates of each year.
 - Shock sizes and expected-return views are assumptions.
 """

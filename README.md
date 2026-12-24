@@ -10,7 +10,7 @@ python -m venv .venv
 .venv\Scripts\activate            # Mac: source .venv/bin/activate
 pip install -r requirements.txt
 python run.py --demo              # simulated prices, checks that it works
-python -m pytest -q               # 33 tests, about a minute
+python -m pytest -q               # 35 tests, about a minute
 ```
 
 Then, in this order:
@@ -22,6 +22,9 @@ Then, in this order:
 4. When nothing else will change, run `python run.py --holdout` once to test 2026.
 
 Prices are saved in `data/`, so everyone gets the same numbers. `--refresh` downloads them again.
+
+`1_expected_returns.ipynb` explains each asset and its expected return. Its inputs and sources are in `research/inputs.csv`. To rerun
+it, also `pip install jupyter`.
 
 ## What it does
 
@@ -55,6 +58,7 @@ Prices are saved in `data/`, so everyone gets the same numbers. `--refresh` down
 ## Known limits
 
 - Assets were chosen today, which flatters the past (survivorship bias).
-- Before listing, tech uses KWEB and bitcoin uses BTC-USD.
+- Before listing, tech uses KWEB and bitcoin uses BTC-USD. Yahoo has the bond fund (2819.HK) only from
+  April 2024, so 3141.HK (Asia USD investment-grade bonds) stands in before that. The match is weak.
 - Average cash and borrowing rates are assumed. Taxes on dividends are ignored.
 - Yahoo data is free and sometimes wrong. The run prints a warning for large moves and gaps.

@@ -64,12 +64,16 @@ def _solve(fun, jac, lim, start, extra=()):
     cons = [{"type": "eq", "fun": lambda w: w.sum() - 1, "jac": lambda w: np.ones_like(w)}]
     if len(lim.b):
         cons.append({"type": "ineq", "fun": lambda w: lim.b - lim.A @ w, "jac": lambda w: -lim.A})
-    s = minimize(fun, start, jac=jac, bounds=list(zip(lim.lo, lim.hi)), constraints=cons + list(extra),
-                 method="SLSQP", options={"ftol": 1e-10, "maxiter": 500})
-    if not s.success or not lim.ok(s.x, 1e-5):
-        raise RuntimeError(f"Optimiser failed: {s.message}")
-    w = np.clip(s.x, lim.lo, lim.hi)
-    return w / w.sum()
+    # SLSQP sometimes stalls on a harmless rounding issue, so retry from other starts and with a looser tolerance.
+    rng = np.random.default_rng(0)
+    for ftol in (1e-10, 1e-8, 1e-7):
+        for x0 in [start] + [0.5 * start + 0.5 * lim.random(rng) for _ in range(4)]:
+            s = minimize(fun, x0, jac=jac, bounds=list(zip(lim.lo, lim.hi)), constraints=cons + list(extra),
+                         method="SLSQP", options={"ftol": ftol, "maxiter": 500})
+            if s.success and lim.ok(s.x, 1e-5):
+                w = np.clip(s.x, lim.lo, lim.hi)
+                return w / w.sum()
+    raise RuntimeError(f"Optimiser failed: {s.message}")
 
 
 def min_variance(cov, lim):
