@@ -98,7 +98,7 @@ def bell_curves(sims, labels, path, demo):
     for ax in list(axes.flat)[len(labels):]:
         ax.set_visible(False)
     fig.suptitle("Simulated return a year over 4 years (each chart has its own scale)", x=0.01, ha="left", weight="bold", fontsize=15)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.25 / (2.1 * rows)))
     _save(fig, path, demo)
 
 

@@ -1,287 +1,225 @@
 # Higher-risk Hong Kong portfolio (EFI CA4)
 
-Picks weights for ten Hong Kong-listed assets, then tests whether the method holds up. Educational only, not
-investment advice.
+We tested 18 assets before choosing a portfolio. **Nine passed and nine failed.** The group now picks from the nine.
+Educational only, not investment advice.
 
 ## Results
 
-From `python run.py` on 26 December 2026, using the saved prices. Weights use data to 26 December 2025. The historical
-test covers 12 January 2018 to 26 December 2025 (416 weeks). The 2026 holdout has not been opened.
+All figures use prices and accounts available by 31 December 2025. Returns are a year.
 
-**In short:** the portfolio passes 4 of 6 checks. It beat the Tracker Fund, but equal weights had a better Sharpe ratio,
-so we cannot claim that the optimiser helps.
-
-### Weights
-
-| | Weight | Share of risk | Expected return |
-|---|---|---|---|
-| CSOP Hang Seng TECH ETF | 15.0% | 18.7% | 9.0% |
-| HKEX | 25.0% | 35.4% | 10.0% |
-| Sun Hung Kai Properties | 5.0% | 3.3% | 5.5% |
-| HSBC | 5.0% | 2.1% | 6.2% |
-| AIA | 25.0% | 30.9% | 10.8% |
-| Link REIT | 10.0% | 7.1% | 5.9% |
-| SPDR Gold Shares | 5.0% | 0.4% | 3.6% |
-| ChinaAMC Bitcoin ETF | 5.0% | 1.9% | 4.1% |
-| ABF HK Bond Index Fund | 5.0% | 0.1% | 3.7% |
-| HKD cash | 0.0% | 0.0% | 3.2% |
-
-Expected return 8.3% a year, volatility 23.2%. HKEX and AIA are half the money and about two thirds of the risk. Bitcoin is at
-its 5% limit only because the higher-return assets are already full; at 75% trust in our views it drops to zero.
-
-### Bear, base and bull cases
-
-Return a year over 4 years, from 10,000 simulations. The middle is our blended estimate and the spread comes from
-2015-2025 prices.
-
-| | 1 in 20 worst | Bear (1 in 4) | Base (median) | Bull (1 in 4) | 1 in 20 best | Chance of a loss |
+| Asset | Result | Our view | Growth halved | Market's return | 50:50 blend | Why |
 |---|---|---|---|---|---|---|
-| CSOP Hang Seng TECH ETF | -17.0% | -2.6% | 8.5% | 21.2% | 43.6% | 30.4% |
-| HKEX | -17.2% | -2.3% | 9.2% | 22.8% | 46.2% | 30.2% |
-| Sun Hung Kai Properties | -12.3% | -2.2% | 5.2% | 13.1% | 25.8% | 32.0% |
-| HSBC | -14.2% | -2.4% | 6.0% | 14.9% | 29.3% | 31.9% |
-| AIA | -9.7% | 1.5% | 10.6% | 20.1% | 35.6% | 21.4% |
-| Link REIT | -11.9% | -2.0% | 5.7% | 13.9% | 26.6% | 30.6% |
-| SPDR Gold Shares | -7.6% | -1.4% | 3.5% | 8.7% | 16.7% | 31.1% |
-| ChinaAMC Bitcoin ETF | -44.1% | -19.8% | 2.7% | 33.7% | 92.5% | 46.8% |
-| ABF HK Bond Index Fund | -0.5% | 2.0% | 3.7% | 5.5% | 8.0% | 7.2% |
-| HKD cash | 3.2% | 3.2% | 3.2% | 3.2% | 3.2% | 0.0% |
-| Our portfolio | -9.7% | 0.4% | 7.9% | 16.0% | 29.1% | 23.8% |
-| Equal weights | -7.2% | 0.3% | 6.0% | 11.8% | 21.3% | 23.9% |
+| Lenovo (0992.HK) | **Pass** (reward) | 17.3% | 10.8% | 6.3% | 11.8% | Growth covers its risk, even halved |
+| BYD (1211.HK) | **Pass** (reward) | 19.1% | 10.3% | 8.2% | 13.6% | Growth covers its risk, even halved |
+| CLP (0002.HK) | **Pass** (reward) | 8.1% | 6.3% | 3.2% | 5.6% | Steady income, very low market risk |
+| Link REIT (0823.HK) | **Pass** (reward) | 7.8% | 7.8% | 5.2% | 6.5% | High payout. Assumes payouts stop falling (see below) |
+| HSBC (0005.HK) | **Pass** (reward) | 6.9% | 6.2% | 4.9% | 5.9% | Income and buy-backs cover its low market risk |
+| Sun Hung Kai Properties (0016.HK) | **Pass** (diversifier) | 5.8% | 4.9% | 5.2% | 5.5% | Misses when growth is halved, but steadies the mix |
+| SPDR Gold Shares (2840.HK) | **Pass** (diversifier) | 2.9% | 1.2% | 3.0% | 2.9% | Low return, but steadies the mix |
+| HKD cash | **Pass** (diversifier) | 3.1% | 3.1% | 3.1% | 3.1% | Low return, but steadies the mix |
+| ABF HK Bond Index Fund (2819.HK) | **Pass** (diversifier) | 2.2% | 2.2% | 2.2% | 2.2% | Low return, but steadies the mix |
+| AIA (1299.HK) | Fail | 9.2% | 5.7% | 7.8% | 8.5% | Beats the market return, but not when growth is halved |
+| Tencent (0700.HK) | Fail | 9.1% | 4.9% | 9.3% | 9.2% | Just below the market return, and well below when growth is halved |
+| Xiaomi (1810.HK) | Fail | 11.9% | 6.0% | 8.1% | 10.0% | Beats the market return, but not when growth is halved |
+| Galaxy Entertainment (0027.HK) | Fail | 8.6% | 5.6% | 7.3% | 7.9% | Beats the market return, but not when growth is halved |
+| HKEX (0388.HK) | Fail | 4.8% | 3.5% | 9.4% | 7.1% | Pays out 90% of profit, so little growth for a high-risk share |
+| Alibaba (9988.HK) | Fail | 6.1% | 3.7% | 10.8% | 8.4% | Too little growth for its risk |
+| SMIC (0981.HK) | Fail | 2.4% | 1.2% | 7.8% | 5.1% | Earns only 2.4% on its equity |
+| CSOP Hang Seng TECH ETF (3033.HK) | Fail | n/a | n/a | 9.9% | 9.9% | No official figure for its growth |
+| ChinaAMC Bitcoin ETF (3042.HK) | Fail | n/a | n/a | 3.8% | 3.8% | No earnings to value, and no own prices before 2024 |
+
+The blend is the return we would use in the portfolio: half our view, half the market's. TECH and bitcoin have no view of ours,
+so they show the market's return only.
+
+## What the group needs to decide
+
+1. **Which of the nine to hold, and how much of each.** The limit is 25% in any one asset.
+2. **Whether to keep Link REIT.** It passes because we assume its payouts stop falling. They fell 3.8% a year over the three
+   years to March 2025. If that continued, our view would be about 4.1%, below the market's 5.2%, and it would miss the
+   reward rule.
+3. **How much to rely on Lenovo and BYD.** Most of the return above the Hang Seng comes from these two.
+
+### Three example mixes
+
+These only show the trade-off. They are not recommendations and were not optimised.
+
+- **A. Equal weights:** 20% each: HSBC, Link, CLP, Lenovo, BYD
+- **B. Steadier:** HSBC 20; Link, CLP, Lenovo, BYD 15 each; gold 10; SHKP, bonds 5 each
+- **C. Higher growth:** Lenovo, BYD 25 each; HSBC 20; Link, CLP, gold 10 each
+
+|  | A. Equal weights | B. Steadier | C. Higher growth | Hang Seng (Tracker Fund) |
+|---|---|---|---|---|
+| Expected return | 8.7% | 7.5% | 9.0% | 7.5% |
+| Volatility | 19.9% | 16.7% | 21.6% | 21.5% |
+| Beta | 0.62 | 0.53 | 0.65 | 1.00 |
+| Bear | 1.6% | 1.7% | 1.2% | 0.3% |
+| Bull | 15.8% | 13.4% | 16.9% | 14.5% |
+| Chance of a loss | 20.2% | 19.4% | 21.3% | 24.2% |
+| China crash 2015-16 | -25.2% | -22.3% | -28.8% | -31.6% |
+| Trade war 2018 | -6.1% | -8.1% | -9.5% | -22.7% |
+| Covid 2020 | -23.3% | -20.3% | -22.9% | -20.9% |
+| HK slump 2021-22 | -21.2% | -18.1% | -20.5% | -48.2% |
+
+Bear, bull and chance of a loss come from 10,000 simulations over four years. The four episodes replay real returns. Past
+figures flatter the mixes, because we picked the companies knowing how they did.
+
+## Pass rules
+
+Set and committed in `prereg.yaml` before these results were worked out.
+
+| Rule | Test |
+|---|---|
+| Evidence (everyone) | The figures behind the return are in official documents, and its own price history covers the 2021-22 slump |
+| Reward | Our view is above the market's return for its risk |
+| Robustness | Still above after halving our growth estimate |
+| Diversification | For assets that miss reward or robustness: moving 10% of the mix into it lowers volatility in at least 95% of 1,000 resamples, and makes the 2021-22 loss smaller |
+
+An asset passes with evidence plus either reward and robustness, or diversification.
+
+**Do the results depend on our settings?** We changed the risk-free rate (3.1%), the market premium (1 point up or down), the
+start of the beta period (2018 or 2023) and the slice size (5% or 20%), one at a time. No asset moved between pass and fail.
+
+## How each return is worked out
+
+**Our view = income + growth**
+
+- **Income:** dividends / share price on 31 December 2025.
+- **Growth:** return on equity x share of profit kept + buy-backs / market value.
+
+| Company | Income | Return on equity | Share of profit kept | Growth | Our view |
+|---|---|---|---|---|---|
+| Lenovo | 4.2% | 23.8% | 55% | 13.1% | 17.3% |
+| BYD | 1.5% | 24.8% | 70% | 17.5% | 19.1% |
+| CLP | 4.5% | 11.3% | 32% | 3.6% | 8.1% |
+| Link REIT | 7.8% | n/a | 0% | 0.0% | 7.8% |
+| HSBC | 5.5% | 13.6% | -19% | 1.4% | 6.9% |
+| Sun Hung Kai Properties | 4.0% | 3.6% | 50% | 1.8% | 5.8% |
+| AIA | 2.2% | 14.8% | 38% | 7.0% | 9.2% |
+| Tencent | 0.8% | 21.8% | 29% | 8.3% | 9.1% |
+| Xiaomi | 0.0% | 13.4% | 86% | 11.9% | 11.9% |
+| Galaxy Entertainment | 2.6% | 11.9% | 50% | 6.0% | 8.6% |
+| HKEX | 2.3% | 24.8% | 10% | 2.5% | 4.8% |
+| Alibaba | 1.4% | 13.0% | 8% | 4.7% | 6.1% |
+| SMIC | 0.0% | 2.4% | 100% | 2.4% | 2.4% |
+
+A negative share kept means the company paid out more than it earned. HSBC's dividend includes a one-off $0.21, and
+Alibaba's a one-off $0.12. Link pays out all its income, so we assume no growth. Gold is 2.0% inflation + 1.3% long-run real
+return - 0.4% fee. Bonds use the 5-year government yield less the fund's fee. Cash is one-month HIBOR.
+
+**Market's return = 2.5% risk-free + beta x 5.0%** (capital asset pricing model). Beta uses weekly returns from 2021 to 2025.
+Bonds and cash use their yield instead.
+
+**The 50:50 blend** follows the idea of Black-Litterman: start from the market's return and move towards our view.
+
+## Risk of each asset
+
+Past figures cover January 2018 to December 2025 (Xiaomi from July 2018, Alibaba from December 2019). Bear, base and bull are
+the 25th, 50th and 75th percentile of 10,000 simulated four-year outcomes, centred on the blend.
+
+| Asset | Return a year | Volatility | Sharpe | Worst fall | Beta | Bear | Base | Bull |
+|---|---|---|---|---|---|---|---|---|
+| Lenovo | 14.7% | 39.6% | 0.49 | -46.9% | 0.77 | -2.1% | 11.3% | 26.8% |
+| BYD | 19.6% | 47.0% | 0.57 | -50.2% | 1.15 | -3.9% | 13.2% | 33.3% |
+| CLP | 2.6% | 15.5% | 0.12 | -38.0% | 0.14 | 1.1% | 5.9% | 10.5% |
+| Link REIT | -3.8% | 23.7% | -0.13 | -60.5% | 0.54 | -1.4% | 6.3% | 14.6% |
+| HSBC | 11.2% | 24.2% | 0.48 | -63.0% | 0.48 | -2.7% | 5.7% | 14.6% |
+| Sun Hung Kai Properties | 0.6% | 23.1% | 0.05 | -39.7% | 0.55 | -2.2% | 5.2% | 13.1% |
+| SPDR Gold Shares | 16.0% | 14.4% | 0.96 | -21.0% | 0.11 | -2.1% | 2.8% | 8.0% |
+| HKD cash | 2.0% | 0.0% | n/a | 0.0% | 0.00 | 3.1% | 3.1% | 3.1% |
+| ABF HK Bond Index Fund | 2.4% | 5.7% | 0.09 | -15.9% | 0.03 | 0.5% | 2.2% | 3.9% |
+| AIA | 4.7% | 30.4% | 0.24 | -52.3% | 1.07 | -0.6% | 8.2% | 17.6% |
+| Tencent | 5.8% | 34.3% | 0.28 | -72.5% | 1.37 | -2.1% | 9.0% | 20.8% |
+| Xiaomi | 8.4% | 42.2% | 0.35 | -73.9% | 1.13 | -6.1% | 9.8% | 28.7% |
+| Galaxy Entertainment | -3.8% | 37.8% | 0.03 | -61.5% | 0.97 | -3.4% | 7.9% | 19.9% |
+| HKEX | 9.0% | 33.3% | 0.36 | -60.5% | 1.38 | -4.9% | 6.3% | 19.5% |
+| Alibaba | -4.8% | 45.6% | 0.07 | -79.3% | 1.67 | -6.5% | 7.9% | 25.2% |
+| SMIC | 24.3% | 55.0% | 0.62 | -65.9% | 1.06 | -11.4% | 4.0% | 23.2% |
+| CSOP Hang Seng TECH ETF | -2.4% | 34.4% | 0.04 | -73.6% | 1.49 | -1.8% | 9.4% | 22.3% |
+| ChinaAMC Bitcoin ETF | 22.8% | 64.5% | 0.61 | -81.4% | 0.26 | -20.0% | 2.4% | 33.3% |
 
 ![Bell curve of simulated returns for each asset](docs/bell_curves.png)
 
-The ranges cover market swings only, not the chance that a base case is wrong.
+**Are the ranges realistic?** For each year from 2018 to 2025 we simulated a range from earlier prices only, then compared it
+with what happened. The real result fell inside the 90% range 93% of the time (129 cases), and inside the 50% range 40% of
+the time. The wide range held up. The bear-to-bull range is somewhat too narrow.
 
-### Pass marks set in advance
+### Stress tests: real episodes
 
-| | Check | Result | Needed | Verdict |
+| Asset | China crash 2015-16 | Trade war 2018 | Covid 2020 | HK slump 2021-22 |
 |---|---|---|---|---|
-| 1 | Volatility stays near the cap | 20.3% | at most 30.0% | PASS |
-| 2 | Sharpe beats equal weights | 0.50 vs 0.61 | higher | FAIL |
-| 3 | Sharpe beats the Tracker Fund | 0.50 vs 0.07 | higher | PASS |
-| 4 | Beats random portfolios (p-value) | 0.037 | at most 0.05 | PASS |
-| 5 | Survives having tried 6 settings (DSR) | 0.54 | at least 0.95 | FAIL |
-| 6 | 1-in-20 bad year, worst fall | -29.6% | no worse than -45.0% | PASS |
+| Lenovo | -46.3% | 11.1% | -35.9% | -38.7% |
+| BYD | -40.6% | -31.3% | -23.1% | -33.4% |
+| CLP | 0.2% | 11.2% | -15.2% | -20.4% |
+| Link REIT | -0.7% | 5.3% | -22.6% | -26.4% |
+| HSBC | -33.4% | -25.6% | -21.9% | -4.7% |
+| Sun Hung Kai Properties | -37.0% | -25.1% | -21.2% | -20.4% |
+| SPDR Gold Shares | 4.7% | -8.7% | -3.0% | -6.4% |
+| HKD cash | 1.4% | 1.5% | 0.3% | 3.4% |
+| ABF HK Bond Index Fund | 1.3% | -2.5% | -5.5% | -14.6% |
+| AIA | -26.8% | -9.5% | -25.0% | -41.0% |
+| Tencent | -14.4% | -44.7% | -9.9% | -71.9% |
+| Xiaomi | n/a | n/a | -23.3% | -71.5% |
+| Galaxy Entertainment | -36.9% | -35.2% | -30.5% | -47.0% |
+| HKEX | -44.4% | -27.8% | -21.2% | -60.5% |
+| Alibaba | n/a | n/a | -17.0% | -76.0% |
+| SMIC | -27.0% | -47.9% | -21.2% | -41.5% |
+| CSOP Hang Seng TECH ETF | -25.7% | -40.0% | -23.4% | -73.6% |
+| ChinaAMC Bitcoin ETF | 62.9% | -41.9% | -30.7% | -62.7% |
+| Tracker Fund (Hang Seng) | -31.6% | -22.7% | -20.9% | -48.2% |
 
-### Historical test against simple alternatives
+n/a means it was not yet listed.
 
-| | Return a year | Volatility | Sharpe | Worst fall | Average of worst 5% of weeks | Beta |
-|---|---|---|---|---|---|---|
-| Optimised | 10.6% | 20.3% | 0.50 | -46.5% | -6.0% | 0.87 |
-| Equal weights | 10.9% | 15.9% | 0.61 | -31.3% | -4.5% | 0.61 |
-| Tracker Fund | 1.2% | 21.5% | 0.07 | -48.2% | -6.3% | 1.00 |
+### Diversification test
 
-Sharpe is return above cash (2% a year) per unit of volatility. Beta is the average move for each 1% move in the
-Tracker Fund. This test uses price history only, never our return views.
+Effect of moving 10% of an equal mix of the five reward passers into each asset. In the third column, plus means a smaller loss.
 
-### Each asset on its own
-
-| | Return a year | Volatility | Sharpe | Worst fall | Average of worst 5% of weeks | Beta |
-|---|---|---|---|---|---|---|
-| CSOP Hang Seng TECH ETF | -2.4% | 34.4% | 0.04 | -73.6% | -9.2% | 1.37 |
-| HKEX | 9.0% | 33.3% | 0.36 | -60.5% | -9.6% | 1.28 |
-| Sun Hung Kai Properties | 0.6% | 23.1% | 0.05 | -39.7% | -6.7% | 0.66 |
-| HSBC | 11.2% | 24.2% | 0.48 | -63.0% | -7.4% | 0.62 |
-| AIA | 4.7% | 30.4% | 0.24 | -52.3% | -8.4% | 1.11 |
-| Link REIT | -3.8% | 23.7% | -0.13 | -60.5% | -7.5% | 0.55 |
-| SPDR Gold Shares | 16.0% | 14.4% | 0.96 | -21.0% | -3.9% | 0.11 |
-| ChinaAMC Bitcoin ETF | 22.8% | 64.5% | 0.61 | -81.4% | -19.7% | 0.33 |
-| ABF HK Bond Index Fund | 2.4% | 5.7% | 0.09 | -15.9% | -1.8% | 0.03 |
-| HKD cash | 2.0% | 0.0% | n/a | 0.0% | 0.0% | 0.00 |
-
-Same weeks, before trading costs. Before their own prices begin, TECH, bitcoin and the bond fund use stand-ins.
-
-### Stress tests
-
-| | Type | 1x | 1.3x | 1.5x |
+| Asset | Change in volatility | Lower volatility in | Effect on 2021-22 result | Result |
 |---|---|---|---|---|
-| AI crash | assumed | -23.0% | -30.0% | -34.6% |
-| US-China shock | assumed | -24.4% | -31.7% | -36.6% |
-| Rates up 1% | assumed | -10.7% | -14.0% | -16.1% |
-| China crash 2015-16 | real episode | -21.8% | -29.5% | -34.6% |
-| Trade war 2018 | real episode | -20.0% | -27.2% | -32.1% |
-| Covid 2020 | real episode | -21.4% | -28.1% | -32.6% |
-| HK slump 2021-22 | real episode | -44.5% | -60.6% | -71.4% |
+| Sun Hung Kai Properties | -0.5 pts | 100% of resamples | +0.3 pts | Diversifies |
+| SPDR Gold Shares | -1.7 pts | 100% of resamples | +1.6 pts | Diversifies |
+| HKD cash | -2.0 pts | 100% of resamples | +2.3 pts | Diversifies |
+| ABF HK Bond Index Fund | -1.9 pts | 100% of resamples | +0.8 pts | Diversifies |
+| AIA | -0.0 pts | 49% of resamples | -1.9 pts | Does not |
+| Tencent | +0.1 pts | 34% of resamples | -7.0 pts | Does not |
+| Xiaomi | +0.4 pts | 1% of resamples | -6.9 pts | Does not |
+| Galaxy Entertainment | -0.1 pts | 60% of resamples | -2.2 pts | Does not |
+| HKEX | +0.2 pts | 24% of resamples | -4.8 pts | Does not |
+| Alibaba | +0.6 pts | 2% of resamples | -7.6 pts | Does not |
+| SMIC | +0.9 pts | 0% of resamples | -1.5 pts | Does not |
+| CSOP Hang Seng TECH ETF | +0.3 pts | 3% of resamples | -7.6 pts | Does not |
+| ChinaAMC Bitcoin ETF | +0.4 pts | 16% of resamples | -3.2 pts | Does not |
 
-### Borrowing
+## The 2026 test
 
-| | Return a year | Volatility | Sharpe | Worst fall | Average of worst 5% of weeks | Margin call |
-|---|---|---|---|---|---|---|
-| 1x | 10.6% | 20.3% | 0.50 | -46.5% | -6.0% | no |
-| 1.3x | 11.5% | 26.5% | 0.47 | -57.3% | -7.8% | no |
-| 1.5x | 11.8% | 30.6% | 0.45 | -63.4% | -9.1% | no |
+Assets were chosen with fixed rules using only prices and accounts available by 31 December 2025. Some 2026 price moves had
+been seen before the rules were written, but they were not used. No portfolio has been tested on 2026 yet.
 
-### Other checks
+Next steps, in order:
 
-| | Return a year | Volatility | Sharpe | Worst fall | Average of worst 5% of weeks |
-|---|---|---|---|---|---|
-| As tested | 10.6% | 20.3% | 0.50 | -46.5% | -6.0% |
-| Trading costs doubled | 10.4% | 20.3% | 0.49 | -46.6% | -6.0% |
-| Weights one week late | 10.2% | 20.3% | 0.48 | -46.6% | -6.0% |
+1. The group chooses the assets and weights.
+2. We put them in `config.yaml`, set the assumed shocks for the new companies and rerun the stress tests.
+3. We commit the final settings, then run `python run.py --holdout` once and report the result, good or bad.
 
-| | Weeks of history | Pull towards neutral | Sharpe | Chosen |
-|---|---|---|---|---|
-| 1 | 104 | 50% | 0.45 |  |
-| 2 | 104 | 75% | 0.45 |  |
-| 3 | 104 | 100% | 0.38 |  |
-| 4 | 156 | 50% | 0.44 |  |
-| 5 | 156 | 75% | 0.50 | yes |
-| 6 | 156 | 100% | 0.40 |  |
+## Limits
 
-| | Value |
-|---|---|
-| Chance of losing money in a year | 32.7% |
-| Middle outcome | 9.7% |
-| 1-in-20 bad year, return | -20.2% |
-| 1-in-20 bad year, worst fall | -29.6% |
+- **Risk is measured, returns are reasoned.** With 40% volatility and eight years of data, an average return is uncertain by
+  about 14 points either way. No test can prove that Lenovo will earn 11.8%.
+- **One year of accounts.** Growth uses the latest full-year results at the time. A very good or bad year changes the view.
+- **Hindsight.** We tested companies that are well known today, which flatters their past.
+- **Stand-ins.** TECH, gold, bitcoin and bonds use a similar asset for weeks before their own prices are available. The bond
+  fund's stand-in is a weak match and is riskier than the fund.
+- **Weights.** An earlier test of our optimiser had a worse Sharpe ratio than equal weights (0.50 against 0.61), so we will
+  show equal weights beside the final portfolio.
+- **Costs and currency.** Asset results are before trading costs. Tencent, Xiaomi, BYD and Alibaba report in yuan.
 
-The one-year outcomes re-deal the returns of the historical test.
+## Sources
 
-## Where the expected returns come from
-
-**1. Our view** of each company, in percent a year: income + growth + valuation.
-
-| | Income | Growth | Valuation | Our view | Valuation measure |
-|---|---|---|---|---|---|
-| HSBC | 4.8 | +3.3 | -2.0 | **6.1%** | Price / book: 1.55 now, 0.92 median |
-| AIA | 2.7 | +7.8 | +2.0 | **12.5%** | Price / embedded value: 1.16 now, 1.41 median |
-| HKEX | 3.9 | +3.4 | +2.0 | **9.3%** | Price / earnings: 22.87 now, 29.02 median |
-| Sun Hung Kai Properties | 3.7 | +1.8 | -1.1 | **4.4%** | Price / book: 0.49 now, 0.45 median |
-| Link REIT | 6.5 | +0.0 | -1.2 | **5.2%** | Price / net assets: 0.69 now, 0.62 median |
-
-- **Growth** = return on equity x share of profit kept + buy-backs as a percentage of market value. Link REIT pays out
-  all its income, so we assume no growth.
-- **Valuation** closes half the gap to the 5-year median over 4 years, at most 2 points a year. This rule is our judgement.
-- TECH (6.7%), gold (2.9%), bitcoin (3.0%), bonds (3.7%) and cash (3.2%) use the base cases in notebook 1. TECH's growth
-  and bitcoin's figure are judgements.
-
-**2. The market's return** for the same risk: 3.8% risk-free + beta x 5.0% (CAPM).
-
-**3. A blend**, in the style of Black-Litterman. We trust both sides equally. The full model starts from market sizes,
-which does not suit a mix of single shares, gold and bitcoin.
-
-| | Beta | Market's return | Our view | Blend used |
-|---|---|---|---|---|
-| CSOP Hang Seng TECH ETF | 1.49 | 11.3% | 6.7% | 9.0% |
-| HKEX | 1.38 | 10.8% | 9.3% | 10.0% |
-| Sun Hung Kai Properties | 0.55 | 6.6% | 4.4% | 5.5% |
-| HSBC | 0.48 | 6.2% | 6.1% | 6.2% |
-| AIA | 1.07 | 9.2% | 12.5% | 10.8% |
-| Link REIT | 0.54 | 6.5% | 5.2% | 5.9% |
-| SPDR Gold Shares | 0.11 | 4.4% | 2.9% | 3.6% |
-| ChinaAMC Bitcoin ETF | 0.26 | 5.2% | 3.0% | 4.1% |
-| ABF HK Bond Index Fund | 0.03 | 3.7% | 3.7% | 3.7% |
-| HKD cash | 0.00 | 3.2% | 3.2% | 3.2% |
-
-### What if we trust our views more or less?
-
-| | 25% | 50% | 75% |
-|---|---|---|---|
-| CSOP Hang Seng TECH ETF | 20.0% | 15.0% | 15.0% |
-| HKEX | 25.0% | 25.0% | 25.0% |
-| Sun Hung Kai Properties | 5.0% | 5.0% | 5.0% |
-| HSBC | 5.0% | 5.0% | 5.0% |
-| AIA | 20.0% | 25.0% | 25.0% |
-| Link REIT | 10.0% | 10.0% | 10.0% |
-| SPDR Gold Shares | 5.0% | 5.0% | 5.0% |
-| ChinaAMC Bitcoin ETF | 5.0% | 5.0% | 0.0% |
-| ABF HK Bond Index Fund | 5.0% | 5.0% | 10.0% |
-| HKD cash | 0.0% | 0.0% | 0.0% |
-| Expected return | 8.5% | 8.3% | 8.2% |
-| Volatility | 23.3% | 23.2% | 22.9% |
-
-### Cross-check: what growth does today's price need?
-
-A reverse discounted cash flow. It is the growth each share needs, if it lasted forever, to earn the market's return.
-
-| | Our growth | Growth the price needs |
-|---|---|---|
-| HSBC | 3.3% | 1.4% |
-| AIA | 7.8% | 6.5% |
-| HKEX | 3.4% | 6.9% |
-| Sun Hung Kai Properties | 1.8% | 2.9% |
-| Link REIT | 0.0% | 0.0% |
-
-Ours is above for HSBC and AIA, and below for HKEX and Sun Hung Kai.
-
-### Why not use past averages?
-
-They depend too much on the dates chosen. The same simulation with the middle taken from history gives bitcoin about
-65.0% a year:
-
-| | 1 in 20 worst | Bear (1 in 4) | Base (median) | Bull (1 in 4) | 1 in 20 best | Chance of a loss |
-|---|---|---|---|---|---|---|
-| CSOP Hang Seng TECH ETF | -20.4% | -6.7% | 4.0% | 16.2% | 37.6% | 40.2% |
-| HKEX | -16.5% | -1.5% | 10.1% | 23.8% | 47.5% | 28.3% |
-| Sun Hung Kai Properties | -14.8% | -4.9% | 2.2% | 9.9% | 22.3% | 41.8% |
-| HSBC | -10.5% | 1.8% | 10.6% | 19.9% | 35.0% | 20.8% |
-| AIA | -12.1% | -1.1% | 7.7% | 17.0% | 32.0% | 28.0% |
-| Link REIT | -15.1% | -5.5% | 1.8% | 9.8% | 22.0% | 43.6% |
-| SPDR Gold Shares | 0.2% | 7.0% | 12.3% | 17.9% | 26.6% | 4.7% |
-| ChinaAMC Bitcoin ETF | -10.2% | 28.9% | 65.0% | 114.7% | 209.2% | 8.6% |
-| ABF HK Bond Index Fund | -1.4% | 1.1% | 2.8% | 4.5% | 7.0% | 13.8% |
-| HKD cash | 2.0% | 2.0% | 2.0% | 2.0% | 2.0% | 0.0% |
-| Our portfolio | -6.0% | 4.5% | 12.2% | 20.7% | 34.3% | 13.7% |
-| Equal weights | 0.5% | 8.6% | 14.7% | 21.1% | 31.3% | 4.4% |
-
-### Changed after seeing results
-
-We had already seen the 2018-2025 results when we replaced placeholder views and past returns with this method. The
-historical test never used the views and works as before, so its results did not change. The pass marks are also unchanged.
-
-## Source check
-
-On 26 December 2026 Claude, an AI, compared the 256 rows in `research/inputs.csv` with their sources. The `checked` column
-shows the result for each. Most were found by an automated search for the number, and unclear tables were read by eye.
-**A person should still check any figure before quoting it.**
-
-| Result | Rows |
-|---|---|
-| Number found in its source | 231 |
-| Number found in another source | 8 |
-| Partly confirmed | 9 |
-| Not found | 7 |
-| Not applicable | 1 |
-
-Not found: the fees of the bitcoin, ether and S&P 500 funds, a broker's P/E for Hang Seng TECH, CLP's Hong Kong earnings
-and two Exchange Fund totals. Only the bitcoin fee (1.46%) affects the portfolio, and only slightly.
-
-## Economy figures
-
-Taken from our research brief (data to 25 December 2026) and CA4 research notes. Unless noted, growth is on a year
-earlier. Check each figure at its source before quoting it.
-
-**Stage: uneven expansion, no confirmed peak.** This is our judgement, not an official date.
-
-| Area | Measure | Figure | Source |
-|---|---|---|---|
-| Growth | Real GDP, Q3 2026 | +5.2% | C&SD |
-| Growth | Real GDP, Q2 2026 on the quarter | -0.7% | Government Economist |
-| Growth | Government forecast, 2026 | 4.8% | HKSAR Government |
-| Growth | Forecasts for 2027 | 2.5% / 2.8% / 3.5% | ADB / IMF / AMRO |
-| Growth | Government assumption, 2027-30 | 3.0% a year | Budget 2026-27 |
-| Growth | Potential growth | about 2.25% | IMF |
-| Trade | Goods exports, Q3 | +30.3% | HKSAR Government |
-| Trade | Service exports, Q3 | +4.3% | HKSAR Government |
-| Trade | AI-related goods exports, value | +81.4% | Government Economist |
-| Trade | AI-related share of goods exports, Q3 | 75% | Government Economist |
-| Investment | Private investment, Q3 | +11.6% | HKSAR Government |
-| Investment | Construction net output, Q2 | -17.9% | Government Economist |
-| Consumers | Shop sales volume, October | -1.7% | C&SD |
-| Consumers | Visitors, January to October | 45.8 million (+11.6%) | C&SD |
-| Jobs | Unemployment, September to November | 3.8% | C&SD |
-| Prices | Underlying inflation, November | 2.1% | C&SD |
-| Property | Home prices, October | +8.2% | Rating and Valuation Department |
-| Property | Home rents, October | +6.7% | Rating and Valuation Department |
-| Rates | Base Rate, from 10 December | 4.5% | HKMA |
-| Rates | Fed median, end of 2027 / 2028 / 2029 | 4.6% / 4.1% / 3.6% | Federal Reserve |
-| Rates | 5-year government bond yield, December | 3.8% (2.2% in March) | HKMA tender |
-| Banks | Problem loans, end of 2025 / latest | 2.01% / 1.75% | HKMA |
-| Banks | Credit relative to GDP | 38.4% below trend | HKMA |
-| Shares | Hang Seng Index, end of November | 22,902, about 16% below end of January | HKMA |
-| Industry | Finance, share of GDP / jobs | 26.2% / 7.2% | C&SD |
-| Social | Aged 65 or over, 2026 / 2046 | 26% / about 36% (projections) | C&SD |
+- `research/inputs_2025.csv`: every figure used here, with its date and source. Claude, an AI, collected them from
+  company results. HKEX, AIA and HSBC's total buy-backs were read from search extracts of the official releases, not the
+  full documents. Share prices, exchange rates and SMIC's share count are from Yahoo. The market premium and gold's long-run
+  return use data to the end of 2025 but were published in early 2026. **A person should check a figure before quoting it.**
+- `research/asset_tests.csv`: the full results.
+- `docs/economy.md`: the Hong Kong economy figures.
 
 ## Run it
 
@@ -290,56 +228,9 @@ python -m venv .venv
 .venv\Scripts\activate            # Mac: source .venv/bin/activate
 pip install -r requirements.txt
 python run.py --demo              # simulated prices, checks that it works
-python -m pytest -q               # 44 tests, about a minute
+python run.py                     # downloads prices the first time (still the old draft portfolio)
+python -m hkp.screen              # the 18 asset tests above
+python -m pytest -q               # 47 tests
 ```
 
-Then, in this order:
-
-1. Agree the views, limits and `shocks` in `config.yaml`. `python -m hkp.views` writes the working for each company to
-   `research/company_views.csv`.
-2. Read the pass marks in `prereg.yaml`, then commit both files. The commit time shows you set them first.
-3. `python run.py` downloads real prices and writes `outputs/report.md` plus five charts.
-4. When nothing else will change, run `python run.py --holdout` once to test 2026.
-
-Prices are saved in `data/`, so everyone gets the same numbers. `--refresh` downloads them again.
-
-`1_expected_returns.ipynb` explains each asset. Its company estimates have been replaced by `hkp/views.py`. Its inputs and sources are in `research/inputs.csv`. To rerun
-it, also `pip install jupyter`.
-
-## What it does
-
-1. **Estimates** each asset's risk from weekly prices, and its expected return by blending our view with the market's.
-2. **Optimises**: highest expected return with volatility at or below 25%, inside the limits in `config.yaml`.
-3. **Tests** by choosing weights every 13 weeks using past data only, then holding them through unseen weeks.
-   The report shows return, volatility, Sharpe, worst fall and beta for the portfolio and for each asset.
-4. **Stress tests** the final weights against three assumed shocks and four real episodes, at 1x, 1.3x and 1.5x.
-
-## Borrowed from quant-research
-
-| Idea there | Here |
-|---|---|
-| Pre-registration | Pass marks in `prereg.yaml` |
-| Locked holdout | 2026 stays closed until `--holdout`, and each opening is logged |
-| Walk-forward | Weights chosen on the past only |
-| Trial counting, deflated Sharpe | All six settings count against the result |
-| Permutation test | 1,000 random portfolios with the same limits |
-| Cost x2 and one-bar delay | Doubled costs and weights one week late |
-| Block Monte Carlo, leverage sweep | One-year outcomes, and 1x to 1.5x with margin calls |
-
-## Likely questions
-
-- **Why these weights?** They give the highest expected return our views allow within the 25% volatility cap and the
-  limits. Limits often decide the answer: check which holdings sit at their minimum or maximum and explain those limits.
-- **What if a check says FAIL?** Report it. "The optimiser did not beat random portfolios, so our case rests on asset
-  choice and limits" is a sound conclusion. Do not change settings until everything passes.
-- **What does the backtest prove?** Whether the method works, not that these exact weights will. It uses price history
-  only, because today's views were not known then.
-- **Why no leverage?** Compare the 1x and 1.5x rows in the report and the stress chart.
-
-## Known limits
-
-- Assets were chosen today, which flatters the past (survivorship bias).
-- Before listing, tech uses KWEB and bitcoin uses BTC-USD. Yahoo has the bond fund (2819.HK) only from
-  April 2024, so 3141.HK (Asia USD investment-grade bonds) stands in before that. The match is weak.
-- Average cash and borrowing rates are assumed. Taxes on dividends are ignored.
-- Yahoo data is free and sometimes wrong. The run prints a warning for large moves and gaps.
+`config.yaml` still holds the old draft portfolio, so ignore the weights from `run.py` until the group has chosen.

@@ -1,0 +1,95 @@
+asset,item,value,unit,as_of,source,url
+HSBC,roe,13.6,%,2024-12-31,"HSBC 2024 annual results release, 19 Feb 2025",https://bsx.com/CompanyDocuments/1077223879/2025-02-19 HSBC Holdings 2024 results NR FINAL.pdf
+HSBC,profit,22397.5,"USD m, basic earnings per share 1.25 x shares",2024-12-31,"HSBC 2024 annual results release, 19 Feb 2025",https://bsx.com/CompanyDocuments/1077223879/2025-02-19 HSBC Holdings 2024 results NR FINAL.pdf
+HSBC,dps,0.87,"USD, includes 0.21 special",2024-12-31,"HSBC 2024 annual results release, 19 Feb 2025",https://bsx.com/CompanyDocuments/1077223879/2025-02-19 HSBC Holdings 2024 results NR FINAL.pdf
+HSBC,buyback,11000,"USD m, in respect of 2024",2024-12-31,"HSBC 2024 annual results release, 19 Feb 2025",https://bsx.com/CompanyDocuments/1077223879/2025-02-19 HSBC Holdings 2024 results NR FINAL.pdf
+HSBC,shares,17918,million,2024-12-31,"HSBC 2024 annual results release, 19 Feb 2025",https://bsx.com/CompanyDocuments/1077223879/2025-02-19 HSBC Holdings 2024 results NR FINAL.pdf
+AIA,roe,14.8,"%, operating",2024-12-31,"AIA 2024 annual results release, 14 Mar 2025",https://www.aia.com/content/dam/group-wise/en/docs/press-release/2025/AIA%20Group%20Press%20Release_ENG_14%20March%202025.pdf
+AIA,profit,6605,"USD m, operating profit after tax",2024-12-31,"AIA 2024 annual results release, 14 Mar 2025",https://www.aia.com/content/dam/group-wise/en/docs/press-release/2025/AIA%20Group%20Press%20Release_ENG_14%20March%202025.pdf
+AIA,dps,1.7548,HKD,2024-12-31,"AIA 2024 annual results release, 14 Mar 2025",https://www.aia.com/content/dam/group-wise/en/docs/press-release/2025/AIA%20Group%20Press%20Release_ENG_14%20March%202025.pdf
+AIA,buyback,1600,"USD m, announced with 2024 results",2024-12-31,"AIA 2024 annual results release, 14 Mar 2025",https://www.aia.com/content/dam/group-wise/en/docs/press-release/2025/AIA%20Group%20Press%20Release_ENG_14%20March%202025.pdf
+AIA,shares,11064.0,"million, profit / 0.597 a share",2024-12-31,"AIA 2024 annual results release, 14 Mar 2025",https://www.aia.com/content/dam/group-wise/en/docs/press-release/2025/AIA%20Group%20Press%20Release_ENG_14%20March%202025.pdf
+HKEX,profit,13050,HKD m,2024-12-31,"HKEX 2024 results release, 27 Feb 2025",https://www.hkex.com.hk/News/News-Release/2025/250227news?sc_lang=en
+HKEX,equity,53852,HKD m,2024-12-31,"HKEX 2024 results release, 27 Feb 2025",https://www.hkex.com.hk/News/News-Release/2025/250227news?sc_lang=en
+HKEX,equity_prior,51344,HKD m,2024-12-31,"HKEX 2024 results release, 27 Feb 2025",https://www.hkex.com.hk/News/News-Release/2025/250227news?sc_lang=en
+HKEX,dps,9.26,HKD,2024-12-31,"HKEX 2024 results release, 27 Feb 2025",https://www.hkex.com.hk/News/News-Release/2025/250227news?sc_lang=en
+HKEX,buyback,0,HKD m,2024-12-31,"HKEX 2024 results release, 27 Feb 2025",https://www.hkex.com.hk/News/News-Release/2025/250227news?sc_lang=en
+HKEX,shares,1265.0,"million, profit / 10.32 a share",2024-12-31,"HKEX 2024 results release, 27 Feb 2025",https://www.hkex.com.hk/News/News-Release/2025/250227news?sc_lang=en
+TENCENT,profit,194073,CNY m,2024-12-31,Tencent annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0408/2025040800667.pdf
+TENCENT,equity,973548,CNY m,2024-12-31,Tencent annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0408/2025040800667.pdf
+TENCENT,equity_prior,808591,CNY m,2024-12-31,Tencent annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0408/2025040800667.pdf
+TENCENT,dps,4.5,HKD,2024-12-31,Tencent annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0408/2025040800667.pdf
+TENCENT,buyback,112000,HKD m,2024-12-31,Tencent annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0408/2025040800667.pdf
+TENCENT,shares,9224.915,million,2024-12-31,Tencent annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0408/2025040800667.pdf
+LENOVO,profit,1384.445,USD m,2025-03-31,"Lenovo annual results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0522/2025052200193.pdf
+LENOVO,equity,6068.987,USD m,2025-03-31,"Lenovo annual results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0522/2025052200193.pdf
+LENOVO,equity_prior,5582.593,USD m,2025-03-31,"Lenovo annual results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0522/2025052200193.pdf
+LENOVO,dps,0.39,"HKD, 8.5 + 30.5 cents",2025-03-31,"Lenovo annual results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0522/2025052200193.pdf
+LENOVO,buyback,0,USD m,2025-03-31,"Lenovo annual results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0522/2025052200193.pdf
+LENOVO,shares,12404.659,million,2025-03-31,"Lenovo annual results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0522/2025052200193.pdf
+XIAOMI,profit,23658.126,CNY m,2024-12-31,Xiaomi annual report 2024,https://newsfile.futunn.com/public/NN-PersistNoticeAttachment/7781/20250424/11638965-0.PDF
+XIAOMI,equity,188737.777,CNY m,2024-12-31,Xiaomi annual report 2024,https://newsfile.futunn.com/public/NN-PersistNoticeAttachment/7781/20250424/11638965-0.PDF
+XIAOMI,equity_prior,163995.489,CNY m,2024-12-31,Xiaomi annual report 2024,https://newsfile.futunn.com/public/NN-PersistNoticeAttachment/7781/20250424/11638965-0.PDF
+XIAOMI,dps,0,HKD,2024-12-31,Xiaomi annual report 2024,https://newsfile.futunn.com/public/NN-PersistNoticeAttachment/7781/20250424/11638965-0.PDF
+XIAOMI,buyback,3700,HKD m,2024-12-31,Xiaomi annual report 2024,https://newsfile.futunn.com/public/NN-PersistNoticeAttachment/7781/20250424/11638965-0.PDF
+XIAOMI,shares,25099.152,million,2024-12-31,Xiaomi annual report 2024,https://newsfile.futunn.com/public/NN-PersistNoticeAttachment/7781/20250424/11638965-0.PDF
+BYD,profit,40254.346,CNY m,2024-12-31,BYD annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032401228.pdf
+BYD,equity,185251.104,CNY m,2024-12-31,BYD annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032401228.pdf
+BYD,equity_prior,138810.065,CNY m,2024-12-31,BYD annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032401228.pdf
+BYD,dps,1.3247,"CNY, 3.974 before the 2025 three-for-one share issue",2024-12-31,BYD annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032401228.pdf
+BYD,buyback,400,CNY m,2024-12-31,BYD annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032401228.pdf
+BYD,shares,8727.8,"million, 2,909 before the three-for-one share issue",2024-12-31,BYD annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032401228.pdf
+ALIBABA,profit,129470,CNY m,2025-03-31,"Alibaba results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0515/2025051500869.pdf
+ALIBABA,equity,1009858,CNY m,2025-03-31,"Alibaba results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0515/2025051500869.pdf
+ALIBABA,equity_prior,986544,CNY m,2025-03-31,"Alibaba results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0515/2025051500869.pdf
+ALIBABA,dps,0.25,"USD, includes 0.11875 one-off",2025-03-31,"Alibaba results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0515/2025051500869.pdf
+ALIBABA,buyback,86662,CNY m,2025-03-31,"Alibaba results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0515/2025051500869.pdf
+ALIBABA,shares,18515.0,"million, from the 995m and 5.1% net reduction",2025-03-31,"Alibaba results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0515/2025051500869.pdf
+SMIC,profit,492.748,USD m,2024-12-31,SMIC 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0327/2025032701165.pdf
+SMIC,equity,20613.809,USD m,2024-12-31,SMIC 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0327/2025032701165.pdf
+SMIC,equity_prior,20116.102,USD m,2024-12-31,SMIC 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0327/2025032701165.pdf
+SMIC,dps,0,HKD,2024-12-31,SMIC 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0327/2025032701165.pdf
+SMIC,buyback,0,USD m,2024-12-31,SMIC 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0327/2025032701165.pdf
+SMIC,shares,7976.15,"million (Yahoo; no dividend or buy-back, so no effect)",2024-12-31,SMIC 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0327/2025032701165.pdf
+GALAXY,profit,8759.247,HKD m,2024-12-31,Galaxy Entertainment 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0227/2025022700235.pdf
+GALAXY,equity,75945.644,HKD m,2024-12-31,Galaxy Entertainment 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0227/2025022700235.pdf
+GALAXY,equity_prior,70759.172,HKD m,2024-12-31,Galaxy Entertainment 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0227/2025022700235.pdf
+GALAXY,dps,1.0,"HKD, 0.50 + 0.50",2024-12-31,Galaxy Entertainment 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0227/2025022700235.pdf
+GALAXY,buyback,0,HKD m,2024-12-31,Galaxy Entertainment 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0227/2025022700235.pdf
+GALAXY,shares,4374.895,million,2024-12-31,Galaxy Entertainment 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0227/2025022700235.pdf
+CLP,profit,4.61,"HKD a share, operating",2024-12-31,research/inputs.csv,CLP rows
+CLP,equity,41.19,HKD a share,2024-12-31,research/inputs.csv,CLP rows
+CLP,equity_prior,40.5,HKD a share,2024-12-31,research/inputs.csv,CLP rows
+CLP,dps,3.15,HKD,2024-12-31,research/inputs.csv,CLP rows
+CLP,buyback,0,HKD,2024-12-31,research/inputs.csv,CLP rows
+CLP,shares,1,worked per share,2024-12-31,research/inputs.csv,CLP rows
+SHKP,profit,7.54,"HKD a share, underlying",2025-06-30,research/inputs.csv,SHKP rows
+SHKP,equity,213.2,HKD a share,2025-06-30,research/inputs.csv,SHKP rows
+SHKP,equity_prior,209.4,HKD a share,2025-06-30,research/inputs.csv,SHKP rows
+SHKP,dps,3.75,HKD,2025-06-30,research/inputs.csv,SHKP rows
+SHKP,buyback,0,HKD,2025-06-30,research/inputs.csv,SHKP rows
+SHKP,shares,1,worked per share,2025-06-30,research/inputs.csv,SHKP rows
+LINK,dps,2.7234,"HKD, pays out all income",2025-03-31,research/inputs.csv,LINK rows
+HSBC,price,122.2,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0005.HK/history
+AIA,price,80.1,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/1299.HK/history
+HKEX,price,407.8,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0388.HK/history
+SHKP,price,94.35,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0016.HK/history
+LINK,price,34.74,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0823.HK/history
+CLP,price,69.4,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0002.HK/history
+TENCENT,price,599.0,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0700.HK/history
+LENOVO,price,9.26,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0992.HK/history
+XIAOMI,price,39.2,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/1810.HK/history
+BYD,price,95.1,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/1211.HK/history
+ALIBABA,price,142.8,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/9988.HK/history
+SMIC,price,71.35,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0981.HK/history
+GALAXY,price,38.22,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0027.HK/history
+MACRO,usd_hkd,7.7807,HKD,2025-12-31,Yahoo Finance,https://finance.yahoo.com/quote/HKD=X/history
+MACRO,cny_hkd,1.1119,HKD,2025-12-31,Yahoo Finance,https://finance.yahoo.com/quote/CNYHKD=X/history
+MACRO,risk_free,2.461,"%, 5-year government bond",2025-12-03,HKMA tender result,https://www.hkma.gov.hk/eng/news-and-media/press-releases/2025/12/20251203-3/
+MACRO,premium,5.01,"%, Hong Kong",2026-01-05,"Damodaran, January 2026 (year-end 2025 data)",https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html
+CASH,yield,3.07548,"%, 1-month HIBOR",2025-12-31,HKMA daily interbank liquidity data,https://api.hkma.gov.hk/public/market-data-and-statistics/daily-monetary-statistics/daily-figures-interbank-liquidity
+BONDS,yield,2.461,"%, 5-year government bond, because the fund yield for December 2025 was not found",2025-12-03,HKMA tender result,https://www.hkma.gov.hk/eng/news-and-media/press-releases/2025/12/20251203-3/
+BONDS,fee,0.26,%,2024-09-30,research/inputs.csv,BONDS fee row
+GOLD,inflation,2.0,"%, Federal Reserve target",2025-12-10,Federal Reserve projections,https://www.newyorkfed.org/medialibrary/media/markets/fomc-economicprojections-20251210.pdf
+GOLD,real_return,1.3,"% a year, 1900-2025",2025-12-31,research/inputs.csv,GOLD real_return row (published March 2026)
+GOLD,fee,0.4,%,2025-12-31,research/inputs.csv,GOLD fee row

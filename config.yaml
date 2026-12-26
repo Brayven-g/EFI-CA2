@@ -4,16 +4,17 @@ holdout_start: "2026-01-01"      # not tested until you pass --holdout
 benchmark: "2800.HK"             # Tracker Fund (Hang Seng Index)
 
 # view = our expected return a year over the next 3-5 years. The five companies come from hkp/views.py
-# (income + growth + valuation, all from research/inputs.csv); the rest are the base cases in notebook 1.
+# (income + growth, all from research/inputs.csv); the rest are the base cases in notebook 1.
 # A test checks that the company views still match the calculation.
 # proxy = longer-running stand-in, used only before the main ticker was listed.
+# THE LIST BELOW IS THE OLD DRAFT. It is replaced once the group chooses from the assets that passed (see README.md).
 assets:
   TECH:    {ticker: "3033.HK", name: "CSOP Hang Seng TECH ETF", group: equity, min: 0.05, max: 0.20, view: 0.067, proxy: "KWEB",    proxy_usd: true}
-  HKEX:    {ticker: "0388.HK", name: "HKEX",                    group: equity, min: 0.05, max: 0.25, view: 0.093}
-  SHKP:    {ticker: "0016.HK", name: "Sun Hung Kai Properties", group: equity, min: 0.05, max: 0.15, view: 0.044}
-  HSBC:    {ticker: "0005.HK", name: "HSBC",                    group: equity, min: 0.05, max: 0.25, view: 0.061}
-  AIA:     {ticker: "1299.HK", name: "AIA",                     group: equity, min: 0.05, max: 0.25, view: 0.125}
-  LINK:    {ticker: "0823.HK", name: "Link REIT",               group: reit,   min: 0.05, max: 0.10, view: 0.052}
+  HKEX:    {ticker: "0388.HK", name: "HKEX",                    group: equity, min: 0.05, max: 0.25, view: 0.073}
+  SHKP:    {ticker: "0016.HK", name: "Sun Hung Kai Properties", group: equity, min: 0.05, max: 0.15, view: 0.055}
+  HSBC:    {ticker: "0005.HK", name: "HSBC",                    group: equity, min: 0.05, max: 0.25, view: 0.081}
+  AIA:     {ticker: "1299.HK", name: "AIA",                     group: equity, min: 0.05, max: 0.25, view: 0.105}
+  LINK:    {ticker: "0823.HK", name: "Link REIT",               group: reit,   min: 0.05, max: 0.10, view: 0.065}
   GOLD:    {ticker: "2840.HK", name: "SPDR Gold Shares",        group: gold,   min: 0.05, max: 0.10, view: 0.029, proxy: "GC=F",    proxy_usd: true}
   BITCOIN: {ticker: "3042.HK", name: "ChinaAMC Bitcoin ETF",    group: crypto, min: 0.00, max: 0.05, view: 0.030, proxy: "BTC-USD", proxy_usd: true}
   BONDS:   {ticker: "2819.HK", name: "ABF HK Bond Index Fund",  group: bond,   min: 0.05, max: 0.15, view: 0.037, proxy: "3141.HK"}  # Yahoo has 2819 only from Apr 2024

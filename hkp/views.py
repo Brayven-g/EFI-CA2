@@ -1,6 +1,7 @@
 """Our expected returns, worked out from the sourced figures in research/inputs.csv.
 
-View = income + growth + valuation - fee, in percent a year.
+View = income + growth, in percent a year. No change in valuation is assumed: today's multiple and its 5-year median are
+shown only as a cross-check.
 Growth = return on equity x share of profit kept + share buy-backs as a percentage of market value."""
 import numpy as np
 import pandas as pd
@@ -8,16 +9,10 @@ import pandas as pd
 from hkp.data import ROOT
 
 PEG = 7.8                                  # Hong Kong dollars per US dollar, for past US dollar figures
-YEARS, CLOSED, CAP = 4, 0.5, 2.0           # valuation closes half the gap to its 5-year median in 4 years, at most 2 points a year
 MEASURE = {"HSBC": ("Price / book", "bvps_now", "bvps"), "AIA": ("Price / embedded value", "ev_ps_now", "ev_ps"),
            "HKEX": ("Price / earnings", None, "eps"), "SHKP": ("Price / book", None, "bvps"),
            "LINK": ("Price / net assets", "navps_now", "navps")}
 USD = {"HSBC", "AIA"}                      # these two report in US dollars
-
-
-def rerate(now, history):
-    """Points a year from closing part of the gap between today's multiple and its median."""
-    return float(np.clip(((np.median(history) / now) ** (CLOSED / YEARS) - 1) * 100, -CAP, CAP))
 
 
 def growth(roe, dividends, buybacks, profit, market_value):
@@ -67,9 +62,8 @@ def company_views(series=None):
             kept, g = growth(roe, dps * shares, last(a, "buyback_usd_m"), eps * shares, price / fx * shares)
         else:
             kept, g = (0.0, 0.0) if a == "LINK" else growth(roe, dps, 0, eps, 1)
-        v = rerate(multiple, past)
         rows[a] = {"Income": income, "Return on equity": roe, "Profit kept": 100 * kept, "Growth": g, "Measure": label,
-                   "Now": multiple, "5-year median": np.median(past), "Valuation": v, "View": income + g + v}
+                   "Now": multiple, "5-year median": np.median(past), "View": income + g}
     return pd.DataFrame(rows).T
 
 

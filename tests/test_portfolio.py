@@ -6,10 +6,11 @@ import types
 import numpy as np
 import pandas as pd
 import pytest
+import yaml
 
 import run
 from hkp import backtest as bt
-from hkp import data, optimise, views
+from hkp import data, optimise, screen, views
 from hkp.optimise import Limits, covariance, history_returns, max_return, min_variance
 
 CFG, GATES = data.load_config()
@@ -168,12 +169,6 @@ def test_growth_by_hand():
     assert kept == pytest.approx(0.4) and g == pytest.approx(8)
 
 
-def test_rerate_direction_and_cap():
-    assert views.rerate(10, [10, 10, 10]) == pytest.approx(0)
-    assert views.rerate(1, [100]) == 2 and views.rerate(100, [1]) == -2
-    assert views.rerate(1.0, [1.1]) == pytest.approx((1.1 ** 0.125 - 1) * 100)
-
-
 def test_market_return_and_blend_by_hand():
     m = optimise.market_returns([0, 1, 2], 0.04, 0.05)
     assert m == pytest.approx([0.04, 0.09, 0.14])
@@ -196,6 +191,50 @@ def test_long_run_keeps_assets_together_and_is_repeatable():
     assert mid == pytest.approx(0.06, abs=0.012)               # the simulated middle lands on the base case
     q = bt.ranges(s, list("abc"))
     assert q.loc["a", "Bear (1 in 4)"] < q.loc["a", "Base (median)"] < q.loc["a", "Bull (1 in 4)"]
+
+
+# ---- asset tests
+def test_company_view_by_hand():
+    d = {("MACRO", "usd_hkd"): 8.0, ("MACRO", "cny_hkd"): 1.0, ("LENOVO", "price"): 10, ("LENOVO", "profit"): 100, ("LENOVO", "equity"): 550,
+         ("LENOVO", "equity_prior"): 450, ("LENOVO", "dps"): 0.4, ("LENOVO", "buyback"): 20, ("LENOVO", "shares"): 1000}
+    v = screen.company_view("LENOVO", d)                     # profit 800, dividends 400, buy-backs 160, value 10,000 (HKD m)
+    assert v["Income"] == pytest.approx(4) and v["Return on equity"] == pytest.approx(20)
+    assert v["Profit kept"] == pytest.approx(30) and v["Growth"] == pytest.approx(20 * 0.3 + 1.6)
+
+
+def test_change_in_risk_direction():
+    mix = SIM["HKEX"].values
+    assert screen.change_in_risk(mix, np.zeros(len(mix)), runs=50) == (pytest.approx(-0.1 * mix.std(ddof=1) * np.sqrt(52)), 1.0)
+    assert screen.change_in_risk(mix, 3 * mix, runs=50)[1] == 0
+
+
+def test_published_asset_table_follows_the_rules():
+    t = pd.read_csv(data.ROOT / "research" / "asset_tests.csv", index_col=0)
+    assert set(t.index) == set(yaml.safe_load((data.ROOT / "prereg.yaml").read_text(encoding="utf-8"))["asset_rules"]["assets_tested"])
+    for k, r in t.iterrows():
+        reward = r["Our view"] > r["Market"] and r["Growth halved"] > r["Market"]
+        spreads = r["Confidence"] >= 0.95 and r["Slump change"] > 0
+        want = "FAIL" if not r["Evidence"] else "PASS: reward" if reward else "PASS: diversifier" if spreads else "FAIL"
+        assert r["Verdict"] == want, k
+
+
+def test_asset_tests_never_see_2026(tmp_path, monkeypatch):
+    days = pd.bdate_range("2017-01-02", "2026-06-30")
+    rng = np.random.default_rng(0)
+    tick = {CFG["benchmark"], "HKD=X"} | {x for a in CFG["assets"].values() for x in (a["ticker"], a.get("proxy")) if x}
+    make = lambda cols: pd.DataFrame(np.exp(np.cumsum(rng.normal(0, 0.01, (len(days), len(cols))), 0)), days, cols)
+    (tmp_path / "data").mkdir()
+    a, b = make(sorted(tick)), make([x for x, _ in screen.NAMES.values()])
+    monkeypatch.setattr(screen, "ROOT", tmp_path)
+    got = []
+    for bump in (1, 5):
+        for px, f in ((a, "prices"), (b, "screen")):
+            z = px.copy()
+            z.loc["2026-01-01":] *= bump
+            z.to_csv(tmp_path / "data" / f"{f}.csv")
+        got.append(screen.load_prices(CFG))
+    assert got[0][0].index[-1] < pd.Timestamp("2026-01-01")
+    assert all(x.equals(y) for x, y in zip(*got))
 
 
 # ---- luck checks
