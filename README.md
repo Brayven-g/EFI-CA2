@@ -10,7 +10,7 @@ python -m venv .venv
 .venv\Scripts\activate            # Mac: source .venv/bin/activate
 pip install -r requirements.txt
 python run.py --demo              # simulated prices, checks that it works
-python -m pytest -q               # 35 tests, about a minute
+python -m pytest -q               # 38 tests, about a minute
 ```
 
 Then, in this order:
@@ -31,6 +31,7 @@ it, also `pip install jupyter`.
 1. **Estimates** each asset's risk from weekly prices, and its expected return from your views plus market history.
 2. **Optimises**: highest expected return with volatility at or below 25%, inside the limits in `config.yaml`.
 3. **Tests** by choosing weights every 13 weeks using past data only, then holding them through unseen weeks.
+   The report shows return, volatility, Sharpe, worst fall and beta for the portfolio and for each asset.
 4. **Stress tests** the final weights against three assumed shocks and four real episodes, at 1x, 1.3x and 1.5x.
 
 ## Borrowed from quant-research

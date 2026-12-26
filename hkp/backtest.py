@@ -59,6 +59,24 @@ def metrics(r, cash_rate):
             "Sharpe": sharpe(r, cash_rate), "Worst fall": drawdown(r).min(), "Average of worst 5% of weeks": tail.mean()}
 
 
+def beta(r, market):
+    """Average move for each 1% move in the market. 1 = moves with it, 0 = unrelated."""
+    c = np.cov(np.asarray(r), np.asarray(market))
+    return c[0, 1] / c[1, 1]
+
+
+def asset_metrics(r, market, cash_rate):
+    """Each asset held on its own, before costs. Sharpe is undefined for an asset with no risk (cash)."""
+    rows = {}
+    for k in r:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            m = {**metrics(r[k], cash_rate), "Beta": beta(r[k], market)}
+        if m["Volatility"] < 1e-9:
+            m["Sharpe"] = "n/a"
+        rows[k] = m
+    return pd.DataFrame(rows).T
+
+
 def deflated_sharpe(r, trial_sharpes, cash_rate):
     """Chance the Sharpe is genuinely above what the luckiest of N settings would show (Bailey & Lopez de Prado
     2014; adapted from qr/optimize.py). V[SR] uses the larger of the spread across trials and the sampling error,

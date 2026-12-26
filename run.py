@@ -25,7 +25,7 @@ def md(df, fmt):
 
 
 def cell(c, v):
-    return v if isinstance(v, str) else f"{v:.2f}" if c in ("Sharpe", "Sharpe difference") else pct(v)
+    return v if isinstance(v, str) else f"{v:.2f}" if c in ("Sharpe", "Sharpe difference", "Beta") else pct(v)
 
 
 def open_holdout(key):
@@ -72,7 +72,9 @@ def main(argv=None):
     streams = {"Optimised": ours, "Equal weights": bt.hold(x, even, cost)[0], "Tracker Fund": use["_BENCH"].values[warm:]}
     n_dev = split - warm
     d = {k: v[:n_dev] for k, v in streams.items()}
-    perf = pd.DataFrame({k: bt.metrics(v, rf) for k, v in d.items()}).T
+    perf = pd.DataFrame({k: {**bt.metrics(v, rf), "Beta": bt.beta(v, d["Tracker Fund"])} for k, v in d.items()}).T
+    solo = bt.asset_metrics(dev[names].iloc[warm:], dev["_BENCH"].iloc[warm:], rf)
+    solo.index = [a["name"] for a in cfg["assets"].values()]
 
     # 3. Is it skill, luck or fragile?
     reb = [t for t in targets if t < split]
@@ -157,6 +159,14 @@ Expected return {pct(ret)} a year and volatility {pct(vol)}. These depend on the
 
 {md(perf, cell)}
 The test uses price history only, never today's views, so it checks the method and not the exact weights above.
+
+Beta is the average move for each 1% move in the Tracker Fund.
+
+## Each asset on its own
+
+{md(solo, cell)}
+Same weeks as the test above, before trading costs. Weeks before an ETF listed use its stand-in (see the limits
+below). A low Sharpe alone is no reason to drop an asset: one that moves differently can still steady the portfolio.
 
 ## Does it break easily?
 

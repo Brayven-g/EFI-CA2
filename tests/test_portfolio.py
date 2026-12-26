@@ -135,6 +135,26 @@ def test_metrics_by_hand():
     assert bt.drawdown([-0.2])[0] == pytest.approx(-0.2)      # a loss in week one still counts
 
 
+def test_sharpe_by_hand():
+    # mean 2%, sample deviation 1% a week; cash pays 1% a week, so (2% - 1%) / 1% * sqrt(52)
+    assert bt.sharpe([0.01, 0.02, 0.03], 0.52) == pytest.approx(np.sqrt(52))
+
+
+def test_beta_by_hand():
+    m = np.array([0.01, -0.02, 0.03])
+    assert bt.beta(m, m) == pytest.approx(1)
+    assert bt.beta(0.001 - 0.5 * m, m) == pytest.approx(-0.5)
+    assert bt.beta(np.full(3, 0.001), m) == pytest.approx(0)
+
+
+def test_asset_table():
+    t = bt.asset_metrics(SIM[LIM.names], SIM["_BENCH"], CFG["backtest"]["cash_rate"])
+    assert list(t.index) == LIM.names
+    assert t.loc["CASH", "Sharpe"] == "n/a"                   # no risk, so return per unit of risk is undefined
+    assert t.loc["HSBC", "Sharpe"] == pytest.approx(bt.sharpe(SIM["HSBC"], CFG["backtest"]["cash_rate"]))
+    assert t.loc["HKEX", "Beta"] > t.loc["BONDS", "Beta"]
+
+
 # ---- luck checks
 def test_random_portfolios_obey_the_limits():
     rng = np.random.default_rng(0)
@@ -217,6 +237,7 @@ def test_real_path_end_to_end(sandbox):
     assert LIM.ok(a["w"], 1e-5) and a["vol"] <= CFG["vol_cap"] + 1e-4
     text = (a["out"] / "report.md").read_text(encoding="utf-8")
     assert "SIMULATED" not in text and "nan" not in text and "Not opened yet" in text
+    assert "## Each asset on its own" in text and "Beta" in a["perf"]
     assert not (root / "holdout_log.json").exists()
     for f in ("1_weights", "2_frontier", "3_growth", "4_stress"):
         assert (a["out"] / f"{f}.png").stat().st_size > 10_000
