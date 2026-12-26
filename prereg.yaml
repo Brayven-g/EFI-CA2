@@ -24,3 +24,12 @@ asset_rules:
     For assets that miss reward or robustness. Moving 10% of an equal-weight mix of the reward passers into the asset must
     lower volatility in at least 95% of 1,000 block resamples of 2018-2025, and must make the 2021-22 slump smaller.
   verdict: Evidence, plus either (reward and robustness) or diversification.
+
+# Second round, 27 December 2026. This list was committed before any staples figure or price was collected.
+# It was added AFTER seeing the results of the first 18 assets and the portfolios. The pass rules above are unchanged.
+staples_round:
+  how_chosen: Every food, drink and household goods company in the Hang Seng Index at 31 December 2025. None was picked by hand.
+  source: Wikipedia's Hang Seng Index list as it stood on 31 December 2025. The index company's own site could not be opened automatically.
+  assets_tested: [WH_GROUP, CR_BEER, TINGYI, HENGAN, BUDWEISER, MENGNIU, NONGFU]
+  reporting: All seven are reported, pass or fail. This is the last round of assets before 2026 is opened.
+  weights: Passers join the choices and the same weight rule is run again. The group sees any change before it is applied.
