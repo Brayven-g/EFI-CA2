@@ -9,7 +9,7 @@ import pytest
 
 import run
 from hkp import backtest as bt
-from hkp import data, optimise
+from hkp import data, optimise, views
 from hkp.optimise import Limits, covariance, history_returns, max_return, min_variance
 
 CFG, GATES = data.load_config()
@@ -155,6 +155,49 @@ def test_asset_table():
     assert t.loc["HKEX", "Beta"] > t.loc["BONDS", "Beta"]
 
 
+# ---- expected returns
+def test_company_views_match_the_config():
+    v = views.company_views()["View"].astype(float)
+    for k in v.index:
+        assert CFG["assets"][k]["view"] * 100 == pytest.approx(v[k], abs=0.051), k
+
+
+def test_growth_by_hand():
+    # earns 10, pays 4 and buys back 2, so keeps 40%; 15% x 40% = 6%, plus 2 / 100 fewer shares = 2%
+    kept, g = views.growth(15, 4, 2, 10, 100)
+    assert kept == pytest.approx(0.4) and g == pytest.approx(8)
+
+
+def test_rerate_direction_and_cap():
+    assert views.rerate(10, [10, 10, 10]) == pytest.approx(0)
+    assert views.rerate(1, [100]) == 2 and views.rerate(100, [1]) == -2
+    assert views.rerate(1.0, [1.1]) == pytest.approx((1.1 ** 0.125 - 1) * 100)
+
+
+def test_market_return_and_blend_by_hand():
+    m = optimise.market_returns([0, 1, 2], 0.04, 0.05)
+    assert m == pytest.approx([0.04, 0.09, 0.14])
+    assert optimise.blend([0.10], [0.06], 0.25) == pytest.approx([0.07])
+
+
+def test_recentre_sets_the_middle_and_keeps_the_swings():
+    r = SIM[["HSBC", "TECH"]].values
+    c = bt.recentre(r, np.array([0.05, 0.10]))
+    assert np.prod(1 + c, axis=0) ** (52 / len(c)) - 1 == pytest.approx([0.05, 0.10])
+    assert np.log1p(c).std(0) == pytest.approx(np.log1p(r).std(0))
+
+
+def test_long_run_keeps_assets_together_and_is_repeatable():
+    r = np.column_stack([SIM["HSBC"], SIM["HSBC"], np.full(len(SIM), 1.05 ** (1 / 52) - 1)])
+    s = bt.long_run(r, 4, 300, 8)
+    assert np.array_equal(s[:, 0], s[:, 1]) and s[:, 2] == pytest.approx(0.05)
+    assert np.array_equal(s, bt.long_run(r, 4, 300, 8))
+    mid = np.median(bt.long_run(bt.recentre(SIM[["HSBC"]].values, [0.06]), 4, 4000, 8))
+    assert mid == pytest.approx(0.06, abs=0.012)               # the simulated middle lands on the base case
+    q = bt.ranges(s, list("abc"))
+    assert q.loc["a", "Bear (1 in 4)"] < q.loc["a", "Base (median)"] < q.loc["a", "Bull (1 in 4)"]
+
+
 # ---- luck checks
 def test_random_portfolios_obey_the_limits():
     rng = np.random.default_rng(0)
@@ -239,7 +282,7 @@ def test_real_path_end_to_end(sandbox):
     assert "SIMULATED" not in text and "nan" not in text and "Not opened yet" in text
     assert "## Each asset on its own" in text and "Beta" in a["perf"]
     assert not (root / "holdout_log.json").exists()
-    for f in ("1_weights", "2_frontier", "3_growth", "4_stress"):
+    for f in ("1_weights", "2_frontier", "3_growth", "4_stress", "5_bell_curves"):
         assert (a["out"] / f"{f}.png").stat().st_size > 10_000
 
     # Scrambling 2026 must change nothing while the holdout is closed.

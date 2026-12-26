@@ -80,6 +80,28 @@ def growth(index, streams, dds, path, demo, split=None):
     _save(fig, path, demo)
 
 
+def bell_curves(sims, labels, path, demo):
+    """One small chart per asset: spread of the simulated return a year, with bear, base and bull marked."""
+    rows = int(np.ceil(len(labels) / 2))
+    fig, axes = plt.subplots(rows, 2, figsize=(11, 2.1 * rows))
+    for ax, name, x in zip(axes.flat, labels, sims.T):
+        lo, hi = np.quantile(x, [0.005, 0.995])
+        ax.hist(x, bins=60, range=(lo, hi), color=SHADES[0])
+        for q, c in ((0.25, RED), (0.5, INK), (0.75, BLUE)):
+            v = np.quantile(x, q)
+            ax.axvline(v, color=c, lw=1.8, label=f"{ {0.25: 'Bear', 0.5: 'Base', 0.75: 'Bull'}[q]} {v:.0%}")
+        ax.set_title(name, fontsize=12, pad=6)
+        ax.set_yticks([])
+        ax.grid(False)
+        ax.xaxis.set_major_formatter(PercentFormatter(1, 0))
+        ax.legend(fontsize=9, loc="upper right", handlelength=1)
+    for ax in list(axes.flat)[len(labels):]:
+        ax.set_visible(False)
+    fig.suptitle("Simulated return a year over 4 years (each chart has its own scale)", x=0.01, ha="left", weight="bold", fontsize=15)
+    fig.tight_layout()
+    _save(fig, path, demo)
+
+
 def stress(table, path, demo):
     levels = [c for c in table.columns if c != "Type"]
     y = np.arange(len(table))[::-1]

@@ -113,6 +113,29 @@ def monte_carlo(r, n=5000, horizon=WEEKS, block=8, seed=0):
             "1-in-20 bad year, return": np.quantile(end, 0.05), "1-in-20 bad year, worst fall": np.quantile(dd, 0.05)}
 
 
+def recentre(r, centre):
+    """Shift past weekly returns so their compound return a year equals `centre`. The size of the swings is kept."""
+    lr = np.log1p(np.asarray(r))
+    return np.expm1(lr - lr.mean(0) + np.log1p(centre) / WEEKS)
+
+
+def long_run(r, years, runs, block, seed=0):
+    """Return a year over many simulated futures: one row per run, one column per asset. All assets share the same
+    re-dealt blocks of weeks, so they still move together. Blocks wrap round, so every week is equally likely."""
+    lr = np.log1p(np.asarray(r))
+    n = years * WEEKS
+    rng = np.random.default_rng(seed)
+    starts = rng.integers(0, len(lr), (runs, int(np.ceil(n / block))))
+    weeks = (starts[:, :, None] + np.arange(block)).reshape(runs, -1)[:, :n] % len(lr)
+    return np.column_stack([np.expm1(c[weeks].mean(1) * WEEKS) for c in lr.T])
+
+
+def ranges(sims, labels):
+    q = np.quantile(sims, [0.05, 0.25, 0.5, 0.75, 0.95], axis=0)
+    return pd.DataFrame({"1 in 20 worst": q[0], "Bear (1 in 4)": q[1], "Base (median)": q[2], "Bull (1 in 4)": q[3],
+                         "1 in 20 best": q[4], "Chance of a loss": (sims < 0).mean(0)}, index=labels)
+
+
 def stress(w, r, cfg, names):
     """Loss in each assumed shock and real episode, with and without borrowing."""
     lev = cfg["leverage"]

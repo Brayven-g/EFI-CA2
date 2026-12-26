@@ -3,27 +3,31 @@ start: "2015-01-01"
 holdout_start: "2026-01-01"      # not tested until you pass --holdout
 benchmark: "2800.HK"             # Tracker Fund (Hang Seng Index)
 
-# view = expected return a year over the next 3-5 years. PLACEHOLDERS: replace with numbers the
-# group can defend from A and B's economic view, and write the reason next to each one.
+# view = our expected return a year over the next 3-5 years. The five companies come from hkp/views.py
+# (income + growth + valuation, all from research/inputs.csv); the rest are the base cases in notebook 1.
+# A test checks that the company views still match the calculation.
 # proxy = longer-running stand-in, used only before the main ticker was listed.
 assets:
-  TECH:    {ticker: "3033.HK", name: "CSOP Hang Seng TECH ETF", group: equity, min: 0.05, max: 0.20, view: 0.110, proxy: "KWEB",    proxy_usd: true}
-  HKEX:    {ticker: "0388.HK", name: "HKEX",                    group: equity, min: 0.05, max: 0.25, view: 0.110}
-  SHKP:    {ticker: "0016.HK", name: "Sun Hung Kai Properties", group: equity, min: 0.05, max: 0.15, view: 0.085}
-  HSBC:    {ticker: "0005.HK", name: "HSBC",                    group: equity, min: 0.05, max: 0.25, view: 0.090}
-  AIA:     {ticker: "1299.HK", name: "AIA",                     group: equity, min: 0.05, max: 0.25, view: 0.095}
-  LINK:    {ticker: "0823.HK", name: "Link REIT",               group: reit,   min: 0.05, max: 0.10, view: 0.080}
-  GOLD:    {ticker: "2840.HK", name: "SPDR Gold Shares",        group: gold,   min: 0.05, max: 0.10, view: 0.050, proxy: "GC=F",    proxy_usd: true}
-  BITCOIN: {ticker: "3042.HK", name: "ChinaAMC Bitcoin ETF",    group: crypto, min: 0.00, max: 0.05, view: 0.150, proxy: "BTC-USD", proxy_usd: true}
-  BONDS:   {ticker: "2819.HK", name: "ABF HK Bond Index Fund",  group: bond,   min: 0.05, max: 0.15, view: 0.035, proxy: "3141.HK"}  # Yahoo has 2819 only from Apr 2024
-  CASH:    {ticker: null,      name: "HKD cash",                group: cash,   min: 0.00, max: 0.10, view: 0.030}
+  TECH:    {ticker: "3033.HK", name: "CSOP Hang Seng TECH ETF", group: equity, min: 0.05, max: 0.20, view: 0.067, proxy: "KWEB",    proxy_usd: true}
+  HKEX:    {ticker: "0388.HK", name: "HKEX",                    group: equity, min: 0.05, max: 0.25, view: 0.093}
+  SHKP:    {ticker: "0016.HK", name: "Sun Hung Kai Properties", group: equity, min: 0.05, max: 0.15, view: 0.044}
+  HSBC:    {ticker: "0005.HK", name: "HSBC",                    group: equity, min: 0.05, max: 0.25, view: 0.061}
+  AIA:     {ticker: "1299.HK", name: "AIA",                     group: equity, min: 0.05, max: 0.25, view: 0.125}
+  LINK:    {ticker: "0823.HK", name: "Link REIT",               group: reit,   min: 0.05, max: 0.10, view: 0.052}
+  GOLD:    {ticker: "2840.HK", name: "SPDR Gold Shares",        group: gold,   min: 0.05, max: 0.10, view: 0.029, proxy: "GC=F",    proxy_usd: true}
+  BITCOIN: {ticker: "3042.HK", name: "ChinaAMC Bitcoin ETF",    group: crypto, min: 0.00, max: 0.05, view: 0.030, proxy: "BTC-USD", proxy_usd: true}
+  BONDS:   {ticker: "2819.HK", name: "ABF HK Bond Index Fund",  group: bond,   min: 0.05, max: 0.15, view: 0.037, proxy: "3141.HK"}  # Yahoo has 2819 only from Apr 2024
+  CASH:    {ticker: null,      name: "HKD cash",                group: cash,   min: 0.00, max: 0.10, view: 0.032}
 
 groups:                          # core and satellite
   equity: [0.65, 0.75]
 
 vol_cap: 0.25                    # what "higher risk" means: at most 25% volatility a year
-view_weight: 0.5                 # final weights: half the group's views, half market history
-prior_sharpe: 0.30               # neutral starting guess: every asset earns the same return per unit of risk
+view_weight: 0.5                 # trust in our views; the rest goes to the market's return below (Black-Litterman style)
+trust_levels: [0.25, 0.5, 0.75]  # the report shows how far the weights move at each level
+market: {risk_free: 0.0383, premium: 0.0501, beta_start: "2021-01-01"}   # return = risk-free rate + beta x premium
+simulation: {years: 4, runs: 10000, block: 8}   # block = weeks kept together, so bad weeks stay clustered
+prior_sharpe: 0.30               # historical test only. Neutral guess: every asset earns the same return per unit of risk
 
 backtest:
   rebalance_weeks: 13

@@ -13,7 +13,7 @@ import pandas as pd
 from hkp import backtest as bt
 from hkp import charts
 from hkp.data import ROOT, load_config, load_real, simulate
-from hkp.optimise import Limits, covariance, frontier, history_returns, max_return
+from hkp.optimise import Limits, blend, covariance, frontier, market_returns, max_return
 
 pct = "{:.1%}".format
 
@@ -95,19 +95,42 @@ def main(argv=None):
         levered[f"{L:g}x"] = {**bt.metrics(r, rf), "Margin call": "no" if call is None else str(dev.index[call].date())}
     levered = pd.DataFrame(levered).T
 
-    # 4. Today's weights: recent risk, history and the group's views.
+    # 4. Today's weights: recent risk, and the market's return blended with the group's views.
     recent = use[names].values[-pick[0]:]
     cov = covariance(recent)
     view = np.array([a["view"] for a in cfg["assets"].values()])
-    cash_now = cfg["assets"]["CASH"]["view"]
-    hist = history_returns(recent, cov, cash_now, cfg["prior_sharpe"], pick[1])
-    mu = cfg["view_weight"] * view + (1 - cfg["view_weight"]) * hist
+    mk = cfg["market"]
+    since = use[use.index >= mk["beta_start"]]
+    betas = np.array([bt.beta(since[n], since["_BENCH"]) for n in names])
+    # Bonds and cash have a known yield, so they keep it instead of a return based on beta.
+    fixed = np.array([a["group"] in ("bond", "cash") for a in cfg["assets"].values()])
+    market = np.where(fixed, view, market_returns(betas, mk["risk_free"], mk["premium"]))
+    mu = blend(view, market, cfg["view_weight"])
     w, reachable = max_return(mu, cov, lim, cfg["vol_cap"])
     vol, ret = float(np.sqrt(w @ cov @ w)), float(mu @ w)
     risk = w * (cov @ w) / vol**2
     labels = [a["name"] for a in cfg["assets"].values()]
     table = pd.DataFrame({"Weight": w, "Share of risk": risk, "Expected return": mu}, index=labels)
     st = bt.stress(w, use, cfg, names)
+    returns = pd.DataFrame({"Beta": betas, "Market's return": market, "Our view": view, "Blend used": mu}, index=labels)
+    trust = {}
+    for t in cfg["trust_levels"]:
+        m = blend(view, market, t)
+        wt = max_return(m, cov, lim, cfg["vol_cap"])[0]
+        trust[f"{t:.0%}"] = {**dict(zip(labels, wt)), "Expected return": float(m @ wt), "Volatility": float(np.sqrt(wt @ cov @ wt))}
+    trust = pd.DataFrame(trust)
+
+    # Spread of outcomes: swings come from past prices, the middle from the blend (or from history, to compare).
+    s, equal = cfg["simulation"], np.full(len(names), 1 / len(names))
+    past = use[names].values
+    past = np.column_stack([past, past @ w, past @ equal])
+    sim_labels = labels + ["Our portfolio", "Equal weights"]
+    # Each portfolio is centred on the average of its holdings' base cases. Otherwise weekly rebalancing of volatile
+    # assets such as bitcoin would add a bonus that we do not want to promise.
+    middle = np.concatenate([mu, [mu @ w, mu @ equal]])
+    sims = bt.long_run(bt.recentre(past, middle), s["years"], s["runs"], s["block"])
+    spread = bt.ranges(sims, sim_labels)
+    spread_hist = bt.ranges(bt.long_run(past, s["years"], s["runs"], s["block"]), sim_labels)
 
     # 5. Pass marks from prereg.yaml.
     sh = perf["Sharpe"]
@@ -137,6 +160,8 @@ def main(argv=None):
     charts.growth(use.index[warm:], streams, {k: bt.drawdown(v) for k, v in streams.items()}, out / "3_growth.png",
                   args.demo, dev.index[-1] if args.holdout else None)
     charts.stress(st, out / "4_stress.png", args.demo)
+    shown = [i for i, n in enumerate(sim_labels) if n != cfg["assets"]["CASH"]["name"]]
+    charts.bell_curves(sims[:, shown], [sim_labels[i] for i in shown], out / "5_bell_curves.png", args.demo)
     table.to_csv(out / "weights.csv")
 
     trial_md = pd.DataFrame([{"Weeks of history": str(k[0]), "Pull towards neutral": f"{k[1]:.0%}", "Sharpe": v,
@@ -154,6 +179,28 @@ Weights use data to {use.index[-1].date()}. Test period {dev.index[warm].date()}
 
 {md(table, cell)}{cap_note}
 Expected return {pct(ret)} a year and volatility {pct(vol)}. These depend on the views in `config.yaml`.
+
+## Where the expected returns come from
+
+{md(returns, cell)}
+Market's return = {pct(mk["risk_free"])} risk-free + beta x {pct(mk["premium"])}. The blend puts {cfg["view_weight"]:.0%} trust in our view. Bonds and
+cash keep their yield. Beta uses weekly returns since {mk["beta_start"][:4]}.
+
+## What if we trust our views more or less?
+
+{md(trust, cell)}
+## Bear, base and bull cases
+
+Return a year over {s["years"]} years, from {s["runs"]:,} simulations. The middle is the blend above and the spread comes from past prices.
+
+{md(spread, cell)}
+Each portfolio's middle is the weighted average of its holdings, before trading costs. The ranges cover market swings only, not the chance that
+the base case itself is wrong.
+
+## The same simulation with the middle taken from history
+
+{md(spread_hist, cell)}
+For comparison only: past averages are a poor forecast. Portfolios here also gain from weekly rebalancing.
 
 ## Walk-forward test, before 2026
 

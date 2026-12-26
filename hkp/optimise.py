@@ -28,6 +28,16 @@ def history_returns(r, cov, cash_rate, prior_sharpe, shrink):
     return shrink * neutral_returns(cov, cash_rate, prior_sharpe) + (1 - shrink) * r.mean(0) * WEEKS
 
 
+def market_returns(betas, risk_free, premium):
+    """What the market should pay for each asset's risk (capital asset pricing model)."""
+    return risk_free + np.asarray(betas) * premium
+
+
+def blend(view, market, trust):
+    """Black-Litterman style: start at the market's return and move towards our view by how much we trust it."""
+    return trust * np.asarray(view) + (1 - trust) * np.asarray(market)
+
+
 class Limits:
     def __init__(self, cfg):
         a = cfg["assets"]
