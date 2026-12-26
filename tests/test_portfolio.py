@@ -10,7 +10,7 @@ import yaml
 
 import run
 from hkp import backtest as bt
-from hkp import data, optimise, screen, views
+from hkp import data, optimise, portfolios, screen, views
 from hkp.optimise import Limits, covariance, history_returns, max_return, min_variance
 
 CFG, GATES = data.load_config()
@@ -235,6 +235,68 @@ def test_asset_tests_never_see_2026(tmp_path, monkeypatch):
         got.append(screen.load_prices(CFG))
     assert got[0][0].index[-1] < pd.Timestamp("2026-01-01")
     assert all(x.equals(y) for x, y in zip(*got))
+
+
+# ---- final portfolios
+def test_portfolio_weights_and_shocks_are_complete():
+    portfolios.check_weights(CFG)
+    passed = pd.read_csv(data.ROOT / "research" / "asset_tests.csv", index_col=0).Verdict.str.startswith("PASS")
+    for w in CFG["portfolios"].values():
+        assert all(passed[k] for k in w) and "LINK" not in w
+        assert all(np.isfinite(portfolios.shock(CFG, s, k)) for s in CFG["shocks"] for k in w)
+
+
+@pytest.mark.parametrize("w", [{"HSBC": 0.5, "CLP": 0.5}, {"HSBC": 0.25, "CLP": 0.25}])
+def test_bad_portfolio_weights_are_refused(w):
+    with pytest.raises(SystemExit):
+        portfolios.check_weights({**CFG, "portfolios": {"x": w}})
+
+
+def test_portfolio_numbers_by_hand(monkeypatch):
+    names = ["HSBC", "GOLD", "BONDS", "SHKP"]
+    t = pd.DataFrame({"Blend": [.08, .04, .02, .06], "Our view": [.10, .04, .02, .08], "Market": [.06, .04, .02, .04],
+                      "Growth halved": [.08, .04, .02, .06], "Beta": [1, 0, 0, 1]}, index=names)
+    p = portfolios.analyse("x", dict.fromkeys(names, 0.25), t, SIM[names], SIM["_BENCH"], CFG, 0.02,
+                           portfolios.held(SIM[SIM.index >= portfolios.START], dict.fromkeys(names, 0.25), CFG), np.zeros(10))
+    assert p["summary"]["Expected return"] == pytest.approx(0.05) and p["summary"]["Beta"] == pytest.approx(0.5)
+    assert p["holdings"]["Share of risk"].sum() == pytest.approx(1) and p["holdings"]["Adds to return"].sum() == pytest.approx(0.05)
+    assert p["what_if"]["Our view adds nothing"] == pytest.approx(0.04)
+    assert p["stress"]["AI crash"] == pytest.approx(0.25 * sum(CFG["shocks"]["AI crash"][k] for k in names))
+    assert p["past"].loc["x"].equals(p["past"].loc["Equal weights, all eight"])
+
+
+def test_portfolio_weights_come_from_the_assumptions():
+    names = ["HSBC", "GOLD", "BONDS", "SHKP", "LINK", "HKEX"]
+    t = pd.DataFrame({"Blend": [.08, .03, .02, .07, .30, .30], "Verdict": ["PASS: reward"] * 5 + ["FAIL"]}, index=names)
+    cfg = {**CFG, "portfolio_cap": 0.4}
+    w = portfolios.best_weights(t, SIM, SIM["_BENCH"], cfg)
+    h = SIM[SIM.index >= portfolios.START]
+    market = covariance(h[["_BENCH"]].values)[0, 0] ** 0.5
+    assert "LINK" not in w.index and "HKEX" not in w.index       # dropped, and failed
+    for n, k in CFG["portfolio_risk"].items():
+        v = w[n].values
+        assert v.sum() == pytest.approx(1) and v.max() <= 0.4 + 1e-6
+        assert (v @ covariance(h[w.index].values) @ v) ** 0.5 <= k * market + 1e-4
+    assert w["High risk"] @ t.Blend[w.index] >= w["Medium risk"] @ t.Blend[w.index]
+
+
+def test_portfolio_holdout_uses_2026_only_and_flags_new_weights(tmp_path, monkeypatch, capsys):
+    (tmp_path / "research").mkdir()
+    (tmp_path / "config.yaml").write_bytes((data.ROOT / "config.yaml").read_bytes())
+    monkeypatch.setattr(portfolios, "ROOT", tmp_path)
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    def download(tickers, start, auto_adjust, progress):
+        days = pd.bdate_range(start, "2026-06-30")
+        px = pd.DataFrame(np.where(days < "2026-01-01", 1.0, 2.0)[:, None].repeat(len(tickers), 1), days, tickers)
+        px.loc[days < "2025-12-20"] = 50.0                     # a fall in 2025 that must be ignored
+        px.columns = pd.MultiIndex.from_product([["Close"], tickers])
+        return px
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(download=download))
+    t = portfolios.holdout(CFG, GATES)
+    assert t["Return so far"].iloc[-1] == pytest.approx(1.0) and "no longer" not in capsys.readouterr().out
+    (tmp_path / "config.yaml").write_text("changed")
+    portfolios.holdout(CFG, GATES)
+    assert "no longer an unseen test" in capsys.readouterr().out
 
 
 # ---- luck checks

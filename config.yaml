@@ -7,7 +7,7 @@ benchmark: "2800.HK"             # Tracker Fund (Hang Seng Index)
 # (income + growth, all from research/inputs.csv); the rest are the base cases in notebook 1.
 # A test checks that the company views still match the calculation.
 # proxy = longer-running stand-in, used only before the main ticker was listed.
-# THE LIST BELOW IS THE OLD DRAFT. It is replaced once the group chooses from the assets that passed (see README.md).
+# THE LIST BELOW IS THE OLD DRAFT. The current portfolios are at the bottom of this file.
 assets:
   TECH:    {ticker: "3033.HK", name: "CSOP Hang Seng TECH ETF", group: equity, min: 0.05, max: 0.20, view: 0.067, proxy: "KWEB",    proxy_usd: true}
   HKEX:    {ticker: "0388.HK", name: "HKEX",                    group: equity, min: 0.05, max: 0.25, view: 0.073}
@@ -52,3 +52,17 @@ episodes:
   Trade war 2018:      ["2018-01-26", "2018-10-26"]
   Covid 2020:          ["2020-01-17", "2020-03-20"]
   HK slump 2021-22:    ["2021-02-19", "2022-10-28"]
+
+# PORTFOLIOS BUILT FROM THE ASSETS THAT PASSED (python -m hkp.portfolios). Link REIT passed but the group dropped it.
+# Weights: the highest expected return with volatility at or below a share of the Hang Seng's, and at most 25% in one asset.
+# Rounded to whole percents. The program prints the unrounded answer next to them.
+portfolio_cap: 0.25
+portfolio_risk: {High risk: 1.0, Medium risk: 0.5}     # share of the Hang Seng's volatility allowed
+portfolios:
+  High risk:   {LENOVO: 0.25, BYD: 0.25, HSBC: 0.25, CLP: 0.25}
+  Medium risk: {LENOVO: 0.12, BYD: 0.11, HSBC: 0.10, CLP: 0.25, GOLD: 0.04, BONDS: 0.13, CASH: 0.25}
+# Assumed shocks for the new companies. The other assets use `shocks` above. Sizes are ASSUMPTIONS to debate.
+new_shocks:
+  LENOVO: {AI crash: -0.45, US-China shock: -0.35, Rates up 1%: -0.15}   # AI: near its worst fall since 2018 (-47%). Others: as for TECH
+  BYD:    {AI crash: -0.30, US-China shock: -0.30, Rates up 1%: -0.15}   # US-China: near its 2018 trade war fall (-31%). AI: as for HKEX. Rates: as for TECH
+  CLP:    {AI crash: -0.05, US-China shock: -0.10, Rates up 1%: -0.12}   # steady demand, but debt and regulated returns suffer when rates rise

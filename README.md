@@ -1,6 +1,7 @@
 # Higher-risk Hong Kong portfolio (EFI CA4)
 
-We tested 18 assets before choosing a portfolio. **Nine passed and nine failed.** The group now picks from the nine.
+We tested 18 assets before choosing a portfolio. **Nine passed and nine failed.** From these we built a
+high-risk and a medium-risk portfolio.
 Educational only, not investment advice.
 
 ## Results
@@ -12,7 +13,7 @@ All figures use prices and accounts available by 31 December 2025. Returns are a
 | Lenovo (0992.HK) | **Pass** (reward) | 17.3% | 10.8% | 6.3% | 11.8% | Growth covers its risk, even halved |
 | BYD (1211.HK) | **Pass** (reward) | 19.1% | 10.3% | 8.2% | 13.6% | Growth covers its risk, even halved |
 | CLP (0002.HK) | **Pass** (reward) | 8.1% | 6.3% | 3.2% | 5.6% | Steady income, very low market risk |
-| Link REIT (0823.HK) | **Pass** (reward) | 7.8% | 7.8% | 5.2% | 6.5% | High payout. Assumes payouts stop falling (see below) |
+| Link REIT (0823.HK) | **Pass** (reward) | 7.8% | 7.8% | 5.2% | 6.5% | High payout, if payouts stop falling. Dropped by the group |
 | HSBC (0005.HK) | **Pass** (reward) | 6.9% | 6.2% | 4.9% | 5.9% | Income and buy-backs cover its low market risk |
 | Sun Hung Kai Properties (0016.HK) | **Pass** (diversifier) | 5.8% | 4.9% | 5.2% | 5.5% | Misses when growth is halved, but steadies the mix |
 | SPDR Gold Shares (2840.HK) | **Pass** (diversifier) | 2.9% | 1.2% | 3.0% | 2.9% | Low return, but steadies the mix |
@@ -31,37 +32,134 @@ All figures use prices and accounts available by 31 December 2025. Returns are a
 The blend is the return we would use in the portfolio: half our view, half the market's. TECH and bitcoin have no view of ours,
 so they show the market's return only.
 
-## What the group needs to decide
+## The two portfolios
 
-1. **Which of the nine to hold, and how much of each.** The limit is 25% in any one asset.
-2. **Whether to keep Link REIT.** It passes because we assume its payouts stop falling. They fell 3.8% a year over the three
-   years to March 2025. If that continued, our view would be about 4.1%, below the market's 5.2%, and it would miss the
-   reward rule.
-3. **How much to rely on Lenovo and BYD.** Most of the return above the Hang Seng comes from these two.
+The group dropped Link REIT, which passed only because we assumed its payouts would stop falling. The weights below come
+from the other eight assets. **They are proposals until the group confirms them.**
 
-### Three example mixes
+| Asset | High risk: weight | Medium risk: weight | Expected return | High risk: share of risk | Medium risk: share of risk |
+|---|---|---|---|---|---|
+| Lenovo (0992.HK) | 25% | 12% | 11.8% | 34.6% | 32.0% |
+| BYD (1211.HK) | 25% | 11% | 13.6% | 43.8% | 34.6% |
+| HSBC (0005.HK) | 25% | 10% | 5.9% | 15.3% | 10.8% |
+| CLP (0002.HK) | 25% | 25% | 5.6% | 6.4% | 19.6% |
+| Sun Hung Kai Properties (0016.HK) | 0% | 0% | 5.5% | 0.0% | 0.0% |
+| SPDR Gold Shares (2840.HK) | 0% | 4% | 2.9% | 0.0% | 1.3% |
+| ABF HK Bond Index Fund (2819.HK) | 0% | 13% | 2.2% | 0.0% | 1.7% |
+| HKD cash | 0% | 25% | 3.1% | 0.0% | 0.0% |
 
-These only show the trade-off. They are not recommendations and were not optimised.
+**How the weights were chosen:** the highest expected return with at most 25% in one asset, and volatility no higher than the
+Hang Seng's (high risk) or half of it (medium risk). The answer is rounded to whole percents. SHKP passed the asset rules, but
+neither portfolio needs it.
 
-- **A. Equal weights:** 20% each: HSBC, Link, CLP, Lenovo, BYD
-- **B. Steadier:** HSBC 20; Link, CLP, Lenovo, BYD 15 each; gold 10; SHKP, bonds 5 each
-- **C. Higher growth:** Lenovo, BYD 25 each; HSBC 20; Link, CLP, gold 10 each
+### Expected results
 
-|  | A. Equal weights | B. Steadier | C. Higher growth | Hang Seng (Tracker Fund) |
+| A year | High risk | Medium risk | Hang Seng |
+|---|---|---|---|
+| Expected return | 9.2% | 6.1% | 7.5% |
+| Volatility | 21.0% | 10.5% | 21.5% |
+| Beta | 0.63 | 0.31 | 1.00 |
+| Return above cash per unit of risk | 0.29 | 0.29 | 0.20 |
+| 1 in 20 worst | -9.0% | -3.2% | -9.0% |
+| Bear | 1.5% | 2.3% | 0.3% |
+| Base | 9.1% | 6.1% | 7.2% |
+| Bull | 17.3% | 9.9% | 14.5% |
+| 1 in 20 best | 30.1% | 15.6% | 26.5% |
+| Chance of a loss | 20.8% | 13.8% | 24.2% |
+
+Bear and bull are the 25th and 75th percentile of 10,000 four-year simulations.
+
+![Bell curves of both portfolios and the Hang Seng](docs/portfolio_bell_curves.png)
+
+### What if we are wrong?
+
+| Expected return if... | High risk | Medium risk |
+|---|---|---|
+| Base case | 9.2% | 6.1% |
+| 25% trust in our view | 7.4% | 5.1% |
+| 75% trust in our view | 11.0% | 7.1% |
+| Growth halved | 7.0% | 4.9% |
+| Lenovo and BYD only earn the market's return | 6.5% | 4.8% |
+| Our view adds nothing | 5.6% | 4.1% |
+
+**The high-risk portfolio beats the Hang Seng's 7.5% only if our views are at least partly right.** If they add nothing, it earns
+5.6%. Lenovo and BYD supply about 69% of its expected return and 78% of its risk.
+
+### Stress tests
+
+| Event | Type | High risk | Medium risk | Hang Seng |
 |---|---|---|---|---|
-| Expected return | 8.7% | 7.5% | 9.0% | 7.5% |
-| Volatility | 19.9% | 16.7% | 21.6% | 21.5% |
-| Beta | 0.62 | 0.53 | 0.65 | 1.00 |
-| Bear | 1.6% | 1.7% | 1.2% | 0.3% |
-| Bull | 15.8% | 13.4% | 16.9% | 14.5% |
-| Chance of a loss | 20.2% | 19.4% | 21.3% | 24.2% |
-| China crash 2015-16 | -25.2% | -22.3% | -28.8% | -31.6% |
-| Trade war 2018 | -6.1% | -8.1% | -9.5% | -22.7% |
-| Covid 2020 | -23.3% | -20.3% | -22.9% | -20.9% |
-| HK slump 2021-22 | -21.2% | -18.1% | -20.5% | -48.2% |
+| AI crash | assumed | -23.8% | -11.0% | n/a |
+| US-China shock | assumed | -25.0% | -12.2% | n/a |
+| Rates up 1% | assumed | -9.8% | -7.2% | n/a |
+| China crash 2015-16 | real | -30.0% | -12.6% | -31.6% |
+| Trade war 2018 | real | -8.6% | -2.2% | -22.7% |
+| Covid 2020 | real | -24.0% | -13.6% | -20.9% |
+| HK slump 2021-22 | real | -24.3% | -15.2% | -48.2% |
 
-Bear, bull and chance of a loss come from 10,000 simulations over four years. The four episodes replay real returns. Past
-figures flatter the mixes, because we picked the companies knowing how they did.
+Real episodes replay actual returns. The assumed shocks use these sizes, which are our judgement:
+
+| Asset | AI crash | US-China shock | Rates up 1% |
+|---|---|---|---|
+| Lenovo | -45% | -35% | -15% |
+| BYD | -30% | -30% | -15% |
+| HSBC | -15% | -25% | +3% |
+| CLP | -5% | -10% | -12% |
+| Sun Hung Kai Properties | -12% | -22% | -18% |
+| SPDR Gold Shares | +5% | +10% | -10% |
+| ABF HK Bond Index Fund | +2% | -1% | -5% |
+| HKD cash | +0% | +0% | +0% |
+
+### How they would have done
+
+| 2018-2025, after costs | Return a year | Volatility | Sharpe | Worst fall | Beta |
+|---|---|---|---|---|---|
+| High risk | 15.7% | 21.8% | 0.69 | -32.1% | 0.72 |
+| Medium risk | 9.3% | 11.1% | 0.68 | -18.0% | 0.36 |
+| Equal weights, all eight | 11.2% | 13.2% | 0.72 | -18.0% | 0.46 |
+| Hang Seng | 1.2% | 21.5% | 0.07 | -48.2% | 1.00 |
+
+| One year ahead, from past returns | High risk | Medium risk |
+|---|---|---|
+| Chance of losing money in a year | 25.0% | 19.9% |
+| Middle outcome | 15.3% | 9.5% |
+| 1-in-20 bad year, return | -19.2% | -8.6% |
+| 1-in-20 bad year, worst fall | -30.3% | -16.8% |
+
+**These past returns are flattered.** We chose companies that are well known today, and BYD and Lenovo did very well. Do not present
+them as a forecast.
+
+![Growth of HK$100](docs/portfolio_growth.png)
+
+### Checks
+
+| Check | High risk | Medium risk | Needed |
+|---|---|---|---|
+| Volatility | 21.8% **PASS** | 11.1% **PASS** | at most 30% |
+| Sharpe against equal weights | -0.03 **FAIL** | -0.04 **FAIL** | above 0 |
+| Sharpe against the Hang Seng | +0.62 **PASS** | +0.61 **PASS** | above 0 |
+| Share of random weights that did as well | 42.6% **FAIL** | 46.6% **FAIL** | at most 5% |
+| 1-in-20 bad year, worst fall | -30.3% **PASS** | -16.8% **PASS** | no worse than -45% |
+
+**Two checks fail, and we report them.** On past data, these weights did no better for their risk than equal weights, and 43% to
+47% of 1,000 random mixes of the same eight assets did as well or better. So our case rests on which assets we chose and how much
+risk we take, not on the exact weights. We did not adjust the weights to pass, because that would only fit them to the past.
+
+## Assumptions
+
+| Assumption | What we use | Basis |
+|---|---|---|
+| Company growth | Return on equity x profit kept + buy-backs, lasting four years | Official accounts; halved as a test |
+| Trust in our view | 50% | Judgement; 25% and 75% shown above |
+| Risk-free rate and market premium | 2.5% and 5.0% | Government bond tender; Damodaran |
+| Volatility and correlations | Stay like 2018-2025 | History; they often rise together in a crisis |
+| Most in one asset | 25% | Group decision |
+| Volatility limit | Hang Seng's for high risk, half for medium | Judgement, for the group to confirm |
+| Holding period | Four years | Judgement |
+| Rebalancing and trading cost | Every 13 weeks, 0.2% of each trade | Judgement |
+| Shock sizes | Table above | Judgement |
+| Cash return in the historical test | 2.0% a year | Assumed average |
+| Not modelled | Tax, yuan moves, a limit on total technology exposure | Lenovo and BYD could fall together |
 
 ## Pass rules
 
@@ -196,9 +294,9 @@ been seen before the rules were written, but they were not used. No portfolio ha
 
 Next steps, in order:
 
-1. The group chooses the assets and weights.
-2. We put them in `config.yaml`, set the assumed shocks for the new companies and rerun the stress tests.
-3. We commit the final settings, then run `python run.py --holdout` once and report the result, good or bad.
+1. The group confirms the weights in `config.yaml`, or changes them and reruns `python -m hkp.portfolios`.
+2. Commit the final settings.
+3. Run `python -m hkp.portfolios --holdout` once and report the result, good or bad. Each opening is logged.
 
 ## Limits
 
@@ -208,8 +306,6 @@ Next steps, in order:
 - **Hindsight.** We tested companies that are well known today, which flatters their past.
 - **Stand-ins.** TECH, gold, bitcoin and bonds use a similar asset for weeks before their own prices are available. The bond
   fund's stand-in is a weak match and is riskier than the fund.
-- **Weights.** An earlier test of our optimiser had a worse Sharpe ratio than equal weights (0.50 against 0.61), so we will
-  show equal weights beside the final portfolio.
 - **Costs and currency.** Asset results are before trading costs. Tencent, Xiaomi, BYD and Alibaba report in yuan.
 
 ## Sources
@@ -219,6 +315,7 @@ Next steps, in order:
   full documents. Share prices, exchange rates and SMIC's share count are from Yahoo. The market premium and gold's long-run
   return use data to the end of 2025 but were published in early 2026. **A person should check a figure before quoting it.**
 - `research/asset_tests.csv`: the full results.
+- `research/portfolio_results.csv`: the portfolio results.
 - `docs/economy.md`: the Hong Kong economy figures.
 
 ## Run it
@@ -228,9 +325,11 @@ python -m venv .venv
 .venv\Scripts\activate            # Mac: source .venv/bin/activate
 pip install -r requirements.txt
 python run.py --demo              # simulated prices, checks that it works
-python run.py                     # downloads prices the first time (still the old draft portfolio)
-python -m hkp.screen              # the 18 asset tests above
-python -m pytest -q               # 47 tests
+python run.py                     # downloads prices the first time
+python -m hkp.screen              # the 18 asset tests
+python -m hkp.portfolios          # both portfolios, about a minute
+python -m pytest -q               # 53 tests
 ```
 
-`config.yaml` still holds the old draft portfolio, so ignore the weights from `run.py` until the group has chosen.
+Run `run.py` first, because it downloads the prices the other two need. Its own report covers an old draft portfolio, so ignore
+its weights.

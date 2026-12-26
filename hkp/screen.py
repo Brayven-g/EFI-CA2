@@ -81,30 +81,6 @@ def total(r, a, b):
     return (1 + part).prod() - 1
 
 
-EXAMPLES = {
-    "A. Equal weights": {"HSBC": .20, "LINK": .20, "CLP": .20, "LENOVO": .20, "BYD": .20},
-    "B. Steadier": {"HSBC": .20, "LINK": .15, "CLP": .15, "LENOVO": .15, "BYD": .15, "SHKP": .05, "GOLD": .10, "BONDS": .05},
-    "C. Higher growth": {"HSBC": .20, "LINK": .10, "CLP": .10, "LENOVO": .25, "BYD": .25, "GOLD": .10}}
-
-
-def mixes(t, r, bench, cfg, rf, premium):
-    """Return and risk of example portfolios next to the Hang Seng, all worked out the same way."""
-    s, rows = cfg["simulation"], {}
-    test = r.index >= "2018-01-12"
-    for name, w in {**EXAMPLES, "Hang Seng (Tracker Fund)": None}.items():
-        if w is None:
-            z, mid, beta = bench, rf + premium, 1.0
-        else:
-            assert abs(sum(w.values()) - 1) < 1e-9 and max(w.values()) <= 0.25
-            z = (r[list(w)].dropna() * pd.Series(w)).sum(axis=1)
-            mid, beta = sum(x * t.Blend[k] for k, x in w.items()), sum(x * t.Beta[k] for k, x in w.items())
-        sim = bt.long_run(bt.recentre(z.values[:, None], [mid]), s["years"], s["runs"], s["block"])[:, 0]
-        rows[name] = {"Expected return": mid, "Volatility": z[test[-len(z):]].std() * WEEKS**0.5, "Beta": beta,
-                      "Bear": np.quantile(sim, .25), "Bull": np.quantile(sim, .75), "Chance of a loss": (sim < 0).mean(),
-                      **{n: total(z, a, b) for n, (a, b) in cfg["episodes"].items()}}
-    return pd.DataFrame(rows).T
-
-
 def range_check(r, bench, rf, premium, years=range(2018, 2026)):
     """Did real one-year results land inside the 90% range simulated from earlier prices only?"""
     rows = []
@@ -177,20 +153,17 @@ def run(changes=None, beta_start=None, share=0.10):
         z = r[k].dropna().values[:, None]
         sims[k] = bt.long_run(bt.recentre(z, [t.Blend[k]]), s["years"], s["runs"], s["block"])[:, 0]
         t.loc[k, ["Bear", "Base", "Bull"]] = np.quantile(sims[k], [0.25, 0.5, 0.75])
-    return {"table": t, "core": core, "mix": mix, "returns": r, "bench": bench, "sims": sims,
-            "examples": mixes(t, r, bench, cfg, rf, premium)}
+    return {"table": t, "core": core, "mix": mix, "returns": r, "bench": bench, "sims": sims}
 
 
 def main():
     x = run()
     t, d = x["table"], load_inputs()
     t.rename_axis("asset").to_csv(ROOT / "research" / "asset_tests.csv", float_format="%.4f")
-    x["examples"].rename_axis("mix").to_csv(ROOT / "research" / "example_mixes.csv", float_format="%.4f")
     shown = [k for k in t.index if k != "CASH"]
     charts.bell_curves(np.column_stack([x["sims"][k] for k in shown]), list(t.Name[shown]), ROOT / "docs" / "bell_curves.png", False)
     cover = range_check(x["returns"], x["bench"], d["MACRO", "risk_free"] / 100, d["MACRO", "premium"] / 100)
     print(t[["Name", "Our view", "Growth halved", "Market", "Verdict"]].to_string())
-    print(x["examples"].astype(float).round(3).T.to_string())
     print(f"Range check: {len(cover)} asset-years, {cover.in90.mean():.0%} inside the 90% range, {cover.in50.mean():.0%} inside the 50% range")
 
 
