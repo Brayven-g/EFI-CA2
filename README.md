@@ -1,7 +1,7 @@
 # Higher-risk Hong Kong portfolio (EFI CA4)
 
-We tested 18 assets before choosing a portfolio. **Nine passed and nine failed.** From these we built a
-high-risk and a medium-risk portfolio.
+We tested 25 assets. **Thirteen passed and twelve failed.** The two portfolios below were built from the first 18.
+The last seven, all staples, were added later, and the group has not yet decided whether to use them.
 Educational only, not investment advice.
 
 ## Results
@@ -29,13 +29,37 @@ All figures use prices and accounts available by 31 December 2025. Returns are a
 | CSOP Hang Seng TECH ETF (3033.HK) | Fail | n/a | n/a | 9.9% | 9.9% | No official figure for its growth |
 | ChinaAMC Bitcoin ETF (3042.HK) | Fail | n/a | n/a | 3.8% | 3.8% | No earnings to value, and no own prices before 2024 |
 
+### Second round: staples
+
+Added after the first results, to see whether food and household goods companies would steady the portfolios. To avoid picking
+winners, we tested every staples company in the Hang Seng Index at 31 December 2025, and committed the list before collecting any
+figures. The pass rules did not change, and no result for the first 18 assets moved between pass and fail.
+
+| Asset | Result | Our view | Growth halved | Market's return | 50:50 blend | Why |
+|---|---|---|---|---|---|---|
+| WH Group (0288.HK) | **Pass** (reward) | 13.5% | 9.6% | 5.0% | 9.2% | Growth covers its risk, but 2024 was a rebound year |
+| Nongfu Spring (9633.HK) | **Pass** (reward) | 13.6% | 7.7% | 6.2% | 9.9% | Growth covers its risk. Listed in 2020, so it cannot join a portfolio |
+| Hengan (1044.HK) | **Pass** (reward) | 8.8% | 7.2% | 5.2% | 7.0% | Income and growth cover its low market risk |
+| Tingyi (0322.HK) | **Pass** (reward) | 6.3% | 6.3% | 4.4% | 5.3% | High payout covers its low market risk |
+| China Resources Beer (0291.HK) | Fail | 10.6% | 6.9% | 8.3% | 9.4% | Beats the market return, but not when growth is halved |
+| Budweiser APAC (1876.HK) | Fail | 5.6% | 5.7% | 6.8% | 6.2% | Pays out all its profit, so no growth to cover its risk |
+| Mengniu Dairy (2319.HK) | Fail | -0.7% | 1.6% | 7.6% | 3.5% | Write-downs cut its 2024 profit to almost nothing |
+
+Budweiser APAC (listed 2019) and Nongfu Spring (listed 2020) are tested on their own shorter history. Only assets with prices from
+January 2018 can join a portfolio, so that everything is compared over the same years.
+
+**Treat WH Group with care.** Its profit rose from US$629 million in 2023 to US$1,612 million in 2024. Using the average of the two
+years, its blend falls from 9.2% to 6.8%, though it still passes.
+
+### Reading the results
+
 The blend is the return we would use in the portfolio: half our view, half the market's. TECH and bitcoin have no view of ours,
 so they show the market's return only.
 
 ## The two portfolios
 
 The group dropped Link REIT, which passed only because we assumed its payouts would stop falling. The weights below come
-from the other eight assets. **They are proposals until the group confirms them.**
+from the other eight assets in the first round. **They are proposals until the group confirms them.**
 
 | Asset | High risk: weight | Medium risk: weight | Expected return | High risk: share of risk | Medium risk: share of risk |
 |---|---|---|---|---|---|
@@ -154,6 +178,26 @@ did as well or better for their risk. So we cannot claim that our exact weights 
 the level of risk: the same eight assets make a portfolio with 20% volatility and one with 10%. Our case rests on clear rules,
 spreading the money and controlling risk. We did not adjust the weights to pass, because that would only fit them to the past.
 
+### Which claims are statistically significant?
+
+We added this after the checks above, and it changed no weights. Ranges are 95%, from 10,000 resamples. 2015-2017 is a separate
+check, because those years were not used to set the weights.
+
+| Claim | 2018-2025 | 2015-2017 |
+|---|---|---|
+| Gold, bonds, cash and SHKP each lower volatility | **Yes**, in at least 99% of resamples | Not tested |
+| Medium risk swings less than the Hang Seng | **Yes**, 52% of its volatility (45% to 59%) | **Yes**, 58% (54% to 63%) |
+| High risk has a better Sharpe than the Hang Seng | **Yes**, by 0.65 (0.16 to 1.18) | **No**, 0.27 worse |
+| Our weights have a better Sharpe than equal weights | **No** | **No** |
+
+**The strongest claim is that medium risk swings less than the Hang Seng.** It holds in both periods. The high-risk Sharpe result is
+weaker: it is flattered by choosing well-known companies, and it does not hold in 2015-2017. In those years high risk was also more
+volatile than the Hang Seng (18.8% against 16.3%), so its volatility limit is a target, not a guarantee.
+
+**Eight years cannot prove the exact weights.** Showing a Sharpe gain of 0.10 over equal weights would take about 35 to 45 years.
+Monthly or daily returns would not help, because an average return depends on how many years we have, not how often we measure it. We
+use the same years for every asset, so this limit stays. Our growth assumptions explain why we chose the weights. They do not prove them.
+
 ## Assumptions
 
 | Assumption | What we use | Basis |
@@ -186,7 +230,8 @@ Set and committed in `prereg.yaml` before these results were worked out.
 An asset passes with evidence plus either reward and robustness, or diversification.
 
 **Do the results depend on our settings?** We changed the risk-free rate (3.1%), the market premium (1 point up or down), the
-start of the beta period (2018 or 2023) and the slice size (5% or 20%), one at a time. No asset moved between pass and fail.
+start of the beta period (2018 or 2023) and the slice size (5% or 20%), one at a time. SHKP was the
+only asset that moved: it fails if the slice is 20%, and passes on reward if the market premium is 1 point lower.
 
 ## How each return is worked out
 
@@ -210,9 +255,17 @@ start of the beta period (2018 or 2023) and the slice size (5% or 20%), one at a
 | HKEX | 2.3% | 24.8% | 10% | 2.5% | 4.8% |
 | Alibaba | 1.4% | 13.0% | 8% | 4.7% | 6.1% |
 | SMIC | 0.0% | 2.4% | 100% | 2.4% | 2.4% |
+| WH Group | 5.8% | 15.7% | 49% | 7.7% | 13.5% |
+| Nongfu Spring | 1.8% | 39.8% | 30% | 11.8% | 13.6% |
+| Hengan | 5.6% | 11.1% | 29% | 3.3% | 8.8% |
+| Tingyi | 6.3% | 26.6% | 0% | 0.0% | 6.3% |
+| China Resources Beer | 3.2% | 15.3% | 48% | 7.3% | 10.6% |
+| Budweiser APAC | 5.8% | 6.9% | -3% | -0.2% | 5.6% |
+| Mengniu Dairy | 3.8% | 0.2% | paid out 21 times its profit | -4.5% | -0.7% |
 
 A negative share kept means the company paid out more than it earned. HSBC's dividend includes a one-off $0.21, and
-Alibaba's a one-off $0.12. Link pays out all its income, so we assume no growth. Gold is 2.0% inflation + 1.3% long-run real
+Alibaba's a one-off $0.12. Half of Tingyi's is a special dividend. WH Group's leaves out a HK$0.18 special announced in 2025.
+Link pays out all its income, so we assume no growth. Gold is 2.0% inflation + 1.3% long-run real
 return - 0.4% fee. Bonds use the 5-year government yield less the fund's fee. Cash is one-month HIBOR.
 
 **Market's return = 2.5% risk-free + beta x 5.0%** (capital asset pricing model). Beta uses weekly returns from 2021 to 2025.
@@ -222,7 +275,8 @@ Bonds and cash use their yield instead.
 
 ## Risk of each asset
 
-Past figures cover January 2018 to December 2025 (Xiaomi from July 2018, Alibaba from December 2019). Bear, base and bull are
+Past figures cover January 2018 to December 2025 (Xiaomi from July 2018, Budweiser APAC from October 2019,
+Alibaba from December 2019, Nongfu Spring from September 2020). Bear, base and bull are
 the 25th, 50th and 75th percentile of 10,000 simulated four-year outcomes, centred on the blend.
 
 | Asset | Return a year | Volatility | Sharpe | Worst fall | Beta | Bear | Base | Bull |
@@ -245,11 +299,18 @@ the 25th, 50th and 75th percentile of 10,000 simulated four-year outcomes, centr
 | SMIC | 24.3% | 55.0% | 0.62 | -65.9% | 1.06 | -11.4% | 4.0% | 23.2% |
 | CSOP Hang Seng TECH ETF | -2.4% | 34.4% | 0.04 | -73.6% | 1.49 | -1.8% | 9.4% | 22.3% |
 | ChinaAMC Bitcoin ETF | 22.8% | 64.5% | 0.61 | -81.4% | 0.26 | -20.0% | 2.4% | 33.3% |
+| WH Group | 5.7% | 30.3% | 0.27 | -50.5% | 0.51 | -0.7% | 9.0% | 19.8% |
+| Nongfu Spring | 7.8% | 36.1% | 0.33 | -60.4% | 0.75 | -2.5% | 10.2% | 24.0% |
+| Hengan | -8.1% | 24.3% | -0.31 | -65.9% | 0.56 | -1.6% | 6.7% | 15.5% |
+| Tingyi | 3.8% | 32.2% | 0.21 | -53.7% | 0.38 | -5.7% | 5.3% | 17.1% |
+| China Resources Beer | -0.1% | 38.4% | 0.13 | -68.8% | 1.16 | -3.6% | 8.7% | 23.1% |
+| Budweiser APAC | -17.8% | 37.9% | -0.38 | -75.9% | 0.86 | -4.1% | 6.0% | 17.6% |
+| Mengniu Dairy | -3.2% | 36.0% | 0.03 | -74.4% | 1.03 | -7.1% | 3.1% | 14.4% |
 
 ![Bell curve of simulated returns for each asset](docs/bell_curves.png)
 
 **Are the ranges realistic?** For each year from 2018 to 2025 we simulated a range from earlier prices only, then compared it
-with what happened. The real result fell inside the 90% range 93% of the time (129 cases), and inside the 50% range 40% of
+with what happened. The real result fell inside the 90% range 92% of the time (176 cases), and inside the 50% range 41% of
 the time. The wide range held up. The bear-to-bull range is somewhat too narrow.
 
 ### Stress tests: real episodes
@@ -274,29 +335,40 @@ the time. The wide range held up. The bear-to-bull range is somewhat too narrow.
 | SMIC | -27.0% | -47.9% | -21.2% | -41.5% |
 | CSOP Hang Seng TECH ETF | -25.7% | -40.0% | -23.4% | -73.6% |
 | ChinaAMC Bitcoin ETF | 62.9% | -41.9% | -30.7% | -62.7% |
+| WH Group | -28.6% | -35.8% | -27.9% | -34.5% |
+| Nongfu Spring | n/a | n/a | n/a | -36.4% |
+| Hengan | -29.1% | -13.1% | -5.5% | -37.8% |
+| Tingyi | -49.3% | -28.8% | -10.0% | 3.2% |
+| China Resources Beer | 3.7% | -7.6% | -17.9% | -44.1% |
+| Budweiser APAC | n/a | n/a | -18.1% | -37.1% |
+| Mengniu Dairy | -49.0% | -10.9% | -18.8% | -47.5% |
 | Tracker Fund (Hang Seng) | -31.6% | -22.7% | -20.9% | -48.2% |
 
 n/a means it was not yet listed.
 
 ### Diversification test
 
-Effect of moving 10% of an equal mix of the five reward passers into each asset. In the third column, plus means a smaller loss.
+Effect of moving 10% of an equal mix of the reward passers into each asset. The mix now holds eight: Lenovo, BYD, CLP, Link REIT,
+HSBC, WH Group, Tingyi and Hengan. In the third column, plus means a smaller loss.
 
 | Asset | Change in volatility | Lower volatility in | Effect on 2021-22 result | Result |
 |---|---|---|---|---|
-| Sun Hung Kai Properties | -0.5 pts | 100% of resamples | +0.3 pts | Diversifies |
-| SPDR Gold Shares | -1.7 pts | 100% of resamples | +1.6 pts | Diversifies |
-| HKD cash | -2.0 pts | 100% of resamples | +2.3 pts | Diversifies |
-| ABF HK Bond Index Fund | -1.9 pts | 100% of resamples | +0.8 pts | Diversifies |
-| AIA | -0.0 pts | 49% of resamples | -1.9 pts | Does not |
-| Tencent | +0.1 pts | 34% of resamples | -7.0 pts | Does not |
-| Xiaomi | +0.4 pts | 1% of resamples | -6.9 pts | Does not |
-| Galaxy Entertainment | -0.1 pts | 60% of resamples | -2.2 pts | Does not |
-| HKEX | +0.2 pts | 24% of resamples | -4.8 pts | Does not |
-| Alibaba | +0.6 pts | 2% of resamples | -7.6 pts | Does not |
-| SMIC | +0.9 pts | 0% of resamples | -1.5 pts | Does not |
-| CSOP Hang Seng TECH ETF | +0.3 pts | 3% of resamples | -7.6 pts | Does not |
-| ChinaAMC Bitcoin ETF | +0.4 pts | 16% of resamples | -3.2 pts | Does not |
+| Sun Hung Kai Properties | -0.2 pts | 99% of resamples | +0.3 pts | Diversifies |
+| SPDR Gold Shares | -1.4 pts | 100% of resamples | +1.6 pts | Diversifies |
+| ABF HK Bond Index Fund | -1.6 pts | 100% of resamples | +0.7 pts | Diversifies |
+| HKD cash | -1.8 pts | 100% of resamples | +2.3 pts | Diversifies |
+| CSOP Hang Seng TECH ETF | +0.7 pts | 0% of resamples | -7.6 pts | Does not |
+| HKEX | +0.6 pts | 0% of resamples | -4.8 pts | Does not |
+| AIA | +0.3 pts | 5% of resamples | -2.0 pts | Does not |
+| ChinaAMC Bitcoin ETF | +0.6 pts | 6% of resamples | -3.1 pts | Does not |
+| Tencent | +0.4 pts | 1% of resamples | -7.1 pts | Does not |
+| Xiaomi | +0.7 pts | 0% of resamples | -6.9 pts | Does not |
+| Alibaba | +0.9 pts | 0% of resamples | -7.6 pts | Does not |
+| SMIC | +1.3 pts | 0% of resamples | -1.5 pts | Does not |
+| Galaxy Entertainment | +0.4 pts | 1% of resamples | -2.3 pts | Does not |
+| China Resources Beer | +0.4 pts | 8% of resamples | -1.7 pts | Does not |
+| Budweiser APAC | +0.2 pts | 18% of resamples | -1.1 pts | Does not |
+| Mengniu Dairy | +0.4 pts | 8% of resamples | -2.7 pts | Does not |
 
 ## The 2026 test
 
@@ -327,6 +399,7 @@ Next steps, in order:
   return use data to the end of 2025 but were published in early 2026. **A person should check a figure before quoting it.**
 - `research/asset_tests.csv`: the full results.
 - `research/portfolio_results.csv`: the portfolio results.
+- `research/significance.csv`: the significance results.
 - `docs/economy.md`: the Hong Kong economy figures.
 
 ## Run it
@@ -337,9 +410,10 @@ python -m venv .venv
 pip install -r requirements.txt
 python run.py --demo              # simulated prices, checks that it works
 python run.py                     # downloads prices the first time
-python -m hkp.screen              # the 18 asset tests
+python -m hkp.screen              # the 25 asset tests
 python -m hkp.portfolios          # both portfolios, about a minute
-python -m pytest -q               # 54 tests
+python -m hkp.significance        # which claims are significant
+python -m pytest -q               # 56 tests
 ```
 
 Run `run.py` first, because it downloads the prices the other two need. Its own report covers an old draft portfolio, so ignore

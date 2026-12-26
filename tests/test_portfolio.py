@@ -10,7 +10,7 @@ import yaml
 
 import run
 from hkp import backtest as bt
-from hkp import data, optimise, portfolios, screen, views
+from hkp import data, optimise, portfolios, screen, significance, views
 from hkp.optimise import Limits, covariance, history_returns, max_return, min_variance
 
 CFG, GATES = data.load_config()
@@ -210,7 +210,8 @@ def test_change_in_risk_direction():
 
 def test_published_asset_table_follows_the_rules():
     t = pd.read_csv(data.ROOT / "research" / "asset_tests.csv", index_col=0)
-    assert set(t.index) == set(yaml.safe_load((data.ROOT / "prereg.yaml").read_text(encoding="utf-8"))["asset_rules"]["assets_tested"])
+    rules = yaml.safe_load((data.ROOT / "prereg.yaml").read_text(encoding="utf-8"))
+    assert sorted(t.index) == sorted(rules["asset_rules"]["assets_tested"] + rules["staples_round"]["assets_tested"])
     for k, r in t.iterrows():
         reward = r["Our view"] > r["Market"] and r["Growth halved"] > r["Market"]
         spreads = r["Confidence"] >= 0.95 and r["Slump change"] > 0
@@ -252,6 +253,19 @@ def test_bad_portfolio_weights_are_refused(w):
         portfolios.check_weights({**CFG, "portfolios": {"x": w}})
 
 
+def test_only_assets_with_the_same_years_can_join():
+    t = pd.DataFrame({"Verdict": "PASS: reward", "Tested from": ["2018-01-12", "2020-09-18"]}, index=["HSBC", "NONGFU"])
+    assert portfolios.choices(t, CFG)[0] == ["HSBC"]
+
+
+def test_significance_by_hand():
+    rng = np.random.default_rng(1)
+    z = rng.normal(0.001, 0.03, 300)
+    same, half = significance.compare(z, z, 0.02), significance.compare(z / 2, z, 0.02)
+    assert same["Volatility ratio"] == pytest.approx(1) and same["Sharpe gap"] == pytest.approx(0)
+    assert half["Volatility ratio"] == pytest.approx(0.5) and half["Not calmer"] == 0
+
+
 def test_minimums_and_technology_limit():
     stocks = dict.fromkeys(["LENOVO", "BYD", "HSBC", "CLP"], 0.25)
     with pytest.raises(SystemExit, match="minimum"):
@@ -259,7 +273,7 @@ def test_minimums_and_technology_limit():
     with pytest.raises(SystemExit, match="technology"):
         portfolios.check_weights({**CFG, "tech_limit": {**CFG["tech_limit"], "max": 0.4}, "portfolios": {"x": stocks}})
     names = [*stocks, "GOLD", "BONDS"]
-    t = pd.DataFrame({"Verdict": "PASS"}, index=names)
+    t = pd.DataFrame({"Verdict": "PASS", "Tested from": "2018-01-12"}, index=names)
     _, lim = portfolios.choices(t, {**CFG, "tech_limit": {**CFG["tech_limit"], "max": 0.4}}, "High risk")
     w = dict(zip(names, lim.vertex(np.array([9, 8, 3, 2, 1, 0]))))
     assert w["LENOVO"] + w["BYD"] == pytest.approx(0.4) and w["GOLD"] >= 0.05 - 1e-9 and w["BONDS"] >= 0.05 - 1e-9
@@ -280,7 +294,7 @@ def test_portfolio_numbers_by_hand(monkeypatch):
 
 def test_portfolio_weights_come_from_the_assumptions():
     names = ["HSBC", "GOLD", "BONDS", "SHKP", "LINK", "HKEX"]
-    t = pd.DataFrame({"Blend": [.08, .03, .02, .07, .30, .30], "Verdict": ["PASS: reward"] * 5 + ["FAIL"]}, index=names)
+    t = pd.DataFrame({"Blend": [.08, .03, .02, .07, .30, .30], "Verdict": ["PASS: reward"] * 5 + ["FAIL"], "Tested from": "2018-01-12"}, index=names)
     cfg = {**CFG, "portfolio_cap": 0.4}
     w = portfolios.best_weights(t, SIM, SIM["_BENCH"], cfg)
     h = SIM[SIM.index >= portfolios.START]
