@@ -252,6 +252,19 @@ def test_bad_portfolio_weights_are_refused(w):
         portfolios.check_weights({**CFG, "portfolios": {"x": w}})
 
 
+def test_minimums_and_technology_limit():
+    stocks = dict.fromkeys(["LENOVO", "BYD", "HSBC", "CLP"], 0.25)
+    with pytest.raises(SystemExit, match="minimum"):
+        portfolios.check_weights({**CFG, "portfolios": {"High risk": stocks}})
+    with pytest.raises(SystemExit, match="technology"):
+        portfolios.check_weights({**CFG, "tech_limit": {**CFG["tech_limit"], "max": 0.4}, "portfolios": {"x": stocks}})
+    names = [*stocks, "GOLD", "BONDS"]
+    t = pd.DataFrame({"Verdict": "PASS"}, index=names)
+    _, lim = portfolios.choices(t, {**CFG, "tech_limit": {**CFG["tech_limit"], "max": 0.4}}, "High risk")
+    w = dict(zip(names, lim.vertex(np.array([9, 8, 3, 2, 1, 0]))))
+    assert w["LENOVO"] + w["BYD"] == pytest.approx(0.4) and w["GOLD"] >= 0.05 - 1e-9 and w["BONDS"] >= 0.05 - 1e-9
+
+
 def test_portfolio_numbers_by_hand(monkeypatch):
     names = ["HSBC", "GOLD", "BONDS", "SHKP"]
     t = pd.DataFrame({"Blend": [.08, .04, .02, .06], "Our view": [.10, .04, .02, .08], "Market": [.06, .04, .02, .04],
@@ -276,6 +289,7 @@ def test_portfolio_weights_come_from_the_assumptions():
     for n, k in CFG["portfolio_risk"].items():
         v = w[n].values
         assert v.sum() == pytest.approx(1) and v.max() <= 0.4 + 1e-6
+        assert all(w.loc[a, n] >= low - 1e-6 for a, low in CFG["portfolio_min"].get(n, {}).items())
         assert (v @ covariance(h[w.index].values) @ v) ** 0.5 <= k * market + 1e-4
     assert w["High risk"] @ t.Blend[w.index] >= w["Medium risk"] @ t.Blend[w.index]
 

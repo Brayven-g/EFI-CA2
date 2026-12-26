@@ -55,11 +55,14 @@ episodes:
 
 # PORTFOLIOS BUILT FROM THE ASSETS THAT PASSED (python -m hkp.portfolios). Link REIT passed but the group dropped it.
 # Weights: the highest expected return with volatility at or below a share of the Hang Seng's, and at most 25% in one asset.
+# The minimums and the technology limit were added on 27 December 2026, after seeing the 2018-2025 results and before opening 2026.
 # Rounded to whole percents. The program prints the unrounded answer next to them.
 portfolio_cap: 0.25
 portfolio_risk: {High risk: 1.0, Medium risk: 0.5}     # share of the Hang Seng's volatility allowed
+portfolio_min: {High risk: {GOLD: 0.05, BONDS: 0.05}}  # group decision, so high risk is not all shares
+tech_limit: {assets: [LENOVO, BYD], max: 0.50}         # group decision. BYD makes cars and batteries, but we count it as technology
 portfolios:
-  High risk:   {LENOVO: 0.25, BYD: 0.25, HSBC: 0.25, CLP: 0.25}
+  High risk:   {LENOVO: 0.25, BYD: 0.25, HSBC: 0.25, CLP: 0.15, GOLD: 0.05, BONDS: 0.05}
   Medium risk: {LENOVO: 0.12, BYD: 0.11, HSBC: 0.10, CLP: 0.25, GOLD: 0.04, BONDS: 0.13, CASH: 0.25}
 # Assumed shocks for the new companies. The other assets use `shocks` above. Sizes are ASSUMPTIONS to debate.
 new_shocks:

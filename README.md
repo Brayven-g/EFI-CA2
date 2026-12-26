@@ -39,33 +39,40 @@ from the other eight assets. **They are proposals until the group confirms them.
 
 | Asset | High risk: weight | Medium risk: weight | Expected return | High risk: share of risk | Medium risk: share of risk |
 |---|---|---|---|---|---|
-| Lenovo (0992.HK) | 25% | 12% | 11.8% | 34.6% | 32.0% |
-| BYD (1211.HK) | 25% | 11% | 13.6% | 43.8% | 34.6% |
+| Lenovo (0992.HK) | 25% | 12% | 11.8% | 35.4% | 32.0% |
+| BYD (1211.HK) | 25% | 11% | 13.6% | 45.4% | 34.6% |
 | HSBC (0005.HK) | 25% | 10% | 5.9% | 15.3% | 10.8% |
-| CLP (0002.HK) | 25% | 25% | 5.6% | 6.4% | 19.6% |
+| CLP (0002.HK) | 15% | 25% | 5.6% | 3.2% | 19.6% |
 | Sun Hung Kai Properties (0016.HK) | 0% | 0% | 5.5% | 0.0% | 0.0% |
-| SPDR Gold Shares (2840.HK) | 0% | 4% | 2.9% | 0.0% | 1.3% |
-| ABF HK Bond Index Fund (2819.HK) | 0% | 13% | 2.2% | 0.0% | 1.7% |
+| SPDR Gold Shares (2840.HK) | 5% | 4% | 2.9% | 0.6% | 1.3% |
+| ABF HK Bond Index Fund (2819.HK) | 5% | 13% | 2.2% | 0.2% | 1.7% |
 | HKD cash | 0% | 25% | 3.1% | 0.0% | 0.0% |
 
 **How the weights were chosen:** the highest expected return with at most 25% in one asset, and volatility no higher than the
-Hang Seng's (high risk) or half of it (medium risk). The answer is rounded to whole percents. SHKP passed the asset rules, but
-neither portfolio needs it.
+Hang Seng's (high risk) or half of it (medium risk). High risk also holds at least 5% each in gold and bonds, and Lenovo and BYD
+together are limited to 50%. The answer is rounded to whole percents.
+
+The gold and bond minimums and the 50% limit were group decisions made after seeing the 2018-2025 results and before testing 2026.
+The minimums lower high risk's expected return from 9.2% to 8.9% and its volatility from 21.0% to 20.4%. The 50% limit changes no
+weights today.
+
+**Why neither portfolio holds SHKP:** it passed the asset rules, but CLP offers a similar expected return (5.6% against 5.5%) with
+smaller swings (16% volatility against 23%).
 
 ### Expected results
 
 | A year | High risk | Medium risk | Hang Seng |
 |---|---|---|---|
-| Expected return | 9.2% | 6.1% | 7.5% |
-| Volatility | 21.0% | 10.5% | 21.5% |
+| Expected return | 8.9% | 6.1% | 7.5% |
+| Volatility | 20.4% | 10.5% | 21.5% |
 | Beta | 0.63 | 0.31 | 1.00 |
 | Return above cash per unit of risk | 0.29 | 0.29 | 0.20 |
-| 1 in 20 worst | -9.0% | -3.2% | -9.0% |
-| Bear | 1.5% | 2.3% | 0.3% |
-| Base | 9.1% | 6.1% | 7.2% |
-| Bull | 17.3% | 9.9% | 14.5% |
-| 1 in 20 best | 30.1% | 15.6% | 26.5% |
-| Chance of a loss | 20.8% | 13.8% | 24.2% |
+| 1 in 20 worst | -9.1% | -3.2% | -9.0% |
+| Bear | 1.2% | 2.3% | 0.3% |
+| Base | 8.7% | 6.1% | 7.2% |
+| Bull | 16.9% | 9.9% | 14.5% |
+| 1 in 20 best | 29.5% | 15.6% | 26.5% |
+| Chance of a loss | 21.3% | 13.8% | 24.2% |
 
 Bear and bull are the 25th and 75th percentile of 10,000 four-year simulations.
 
@@ -75,27 +82,27 @@ Bear and bull are the 25th and 75th percentile of 10,000 four-year simulations.
 
 | Expected return if... | High risk | Medium risk |
 |---|---|---|
-| Base case | 9.2% | 6.1% |
-| 25% trust in our view | 7.4% | 5.1% |
-| 75% trust in our view | 11.0% | 7.1% |
-| Growth halved | 7.0% | 4.9% |
-| Lenovo and BYD only earn the market's return | 6.5% | 4.8% |
+| Base case | 8.9% | 6.1% |
+| 25% trust in our view | 7.3% | 5.1% |
+| 75% trust in our view | 10.6% | 7.1% |
+| Growth halved | 6.8% | 4.9% |
+| Lenovo and BYD only earn the market's return | 6.2% | 4.8% |
 | Our view adds nothing | 5.6% | 4.1% |
 
 **The high-risk portfolio beats the Hang Seng's 7.5% only if our views are at least partly right.** If they add nothing, it earns
-5.6%. Lenovo and BYD supply about 69% of its expected return and 78% of its risk.
+5.6%. Lenovo and BYD supply about 71% of its expected return and 81% of its risk.
 
 ### Stress tests
 
 | Event | Type | High risk | Medium risk | Hang Seng |
 |---|---|---|---|---|
-| AI crash | assumed | -23.8% | -11.0% | n/a |
-| US-China shock | assumed | -25.0% | -12.2% | n/a |
-| Rates up 1% | assumed | -9.8% | -7.2% | n/a |
-| China crash 2015-16 | real | -30.0% | -12.6% | -31.6% |
-| Trade war 2018 | real | -8.6% | -2.2% | -22.7% |
-| Covid 2020 | real | -24.0% | -13.6% | -20.9% |
-| HK slump 2021-22 | real | -24.3% | -15.2% | -48.2% |
+| AI crash | assumed | -22.9% | -11.0% | n/a |
+| US-China shock | assumed | -23.5% | -12.2% | n/a |
+| Rates up 1% | assumed | -9.3% | -7.2% | n/a |
+| China crash 2015-16 | real | -29.7% | -12.6% | -31.6% |
+| Trade war 2018 | real | -10.3% | -2.2% | -22.7% |
+| Covid 2020 | real | -22.9% | -13.6% | -20.9% |
+| HK slump 2021-22 | real | -23.3% | -15.2% | -48.2% |
 
 Real episodes replay actual returns. The assumed shocks use these sizes, which are our judgement:
 
@@ -114,17 +121,17 @@ Real episodes replay actual returns. The assumed shocks use these sizes, which a
 
 | 2018-2025, after costs | Return a year | Volatility | Sharpe | Worst fall | Beta |
 |---|---|---|---|---|---|
-| High risk | 15.7% | 21.8% | 0.69 | -32.1% | 0.72 |
+| High risk | 16.4% | 21.5% | 0.72 | -29.9% | 0.71 |
 | Medium risk | 9.3% | 11.1% | 0.68 | -18.0% | 0.36 |
 | Equal weights, all eight | 11.2% | 13.2% | 0.72 | -18.0% | 0.46 |
 | Hang Seng | 1.2% | 21.5% | 0.07 | -48.2% | 1.00 |
 
 | One year ahead, from past returns | High risk | Medium risk |
 |---|---|---|
-| Chance of losing money in a year | 25.0% | 19.9% |
-| Middle outcome | 15.3% | 9.5% |
-| 1-in-20 bad year, return | -19.2% | -8.6% |
-| 1-in-20 bad year, worst fall | -30.3% | -16.8% |
+| Chance of losing money in a year | 23.9% | 19.9% |
+| Middle outcome | 15.8% | 9.5% |
+| 1-in-20 bad year, return | -18.0% | -8.6% |
+| 1-in-20 bad year, worst fall | -29.4% | -16.8% |
 
 **These past returns are flattered.** We chose companies that are well known today, and BYD and Lenovo did very well. Do not present
 them as a forecast.
@@ -135,15 +142,17 @@ them as a forecast.
 
 | Check | High risk | Medium risk | Needed |
 |---|---|---|---|
-| Volatility | 21.8% **PASS** | 11.1% **PASS** | at most 30% |
-| Sharpe against equal weights | -0.03 **FAIL** | -0.04 **FAIL** | above 0 |
-| Sharpe against the Hang Seng | +0.62 **PASS** | +0.61 **PASS** | above 0 |
-| Share of random weights that did as well | 42.6% **FAIL** | 46.6% **FAIL** | at most 5% |
-| 1-in-20 bad year, worst fall | -30.3% **PASS** | -16.8% **PASS** | no worse than -45% |
+| Volatility | 21.5% **PASS** | 11.1% **PASS** | at most 30% |
+| Sharpe against equal weights | +0.004 **PASS** | -0.04 **FAIL** | above 0 |
+| Sharpe against the Hang Seng | +0.65 **PASS** | +0.61 **PASS** | above 0 |
+| Share of random weights that did as well | 35.5% **FAIL** | 46.6% **FAIL** | at most 5% |
+| 1-in-20 bad year, worst fall | -29.4% **PASS** | -16.8% **PASS** | no worse than -45% |
 
-**Two checks fail, and we report them.** On past data, these weights did no better for their risk than equal weights, and 43% to
-47% of 1,000 random mixes of the same eight assets did as well or better. So our case rests on which assets we chose and how much
-risk we take, not on the exact weights. We did not adjust the weights to pass, because that would only fit them to the past.
+**Both portfolios fail the random-weights check, and medium risk also fails against equal weights.** High risk only ties with
+equal weights. Of 1,000 random mixes of the same eight assets under each portfolio's limits, 36% (high risk) and 47% (medium risk)
+did as well or better for their risk. So we cannot claim that our exact weights are the best. Weights still matter, because they set
+the level of risk: the same eight assets make a portfolio with 20% volatility and one with 10%. Our case rests on clear rules,
+spreading the money and controlling risk. We did not adjust the weights to pass, because that would only fit them to the past.
 
 ## Assumptions
 
@@ -154,12 +163,14 @@ risk we take, not on the exact weights. We did not adjust the weights to pass, b
 | Risk-free rate and market premium | 2.5% and 5.0% | Government bond tender; Damodaran |
 | Volatility and correlations | Stay like 2018-2025 | History; they often rise together in a crisis |
 | Most in one asset | 25% | Group decision |
+| Least in gold and in bonds | 5% each, high risk only | Group decision |
+| Most in Lenovo and BYD together | 50% | Group decision; BYD is counted as technology |
 | Volatility limit | Hang Seng's for high risk, half for medium | Judgement, for the group to confirm |
 | Holding period | Four years | Judgement |
 | Rebalancing and trading cost | Every 13 weeks, 0.2% of each trade | Judgement |
 | Shock sizes | Table above | Judgement |
 | Cash return in the historical test | 2.0% a year | Assumed average |
-| Not modelled | Tax, yuan moves, a limit on total technology exposure | Lenovo and BYD could fall together |
+| Not modelled | Tax and yuan moves | To be estimated after the 2026 test, without changing the weights |
 
 ## Pass rules
 
@@ -328,7 +339,7 @@ python run.py --demo              # simulated prices, checks that it works
 python run.py                     # downloads prices the first time
 python -m hkp.screen              # the 18 asset tests
 python -m hkp.portfolios          # both portfolios, about a minute
-python -m pytest -q               # 53 tests
+python -m pytest -q               # 54 tests
 ```
 
 Run `run.py` first, because it downloads the prices the other two need. Its own report covers an old draft portfolio, so ignore
