@@ -11,3 +11,16 @@ gates:
   random_p_max: 0.05        # beats at least 95% of random portfolios that obey the same limits
   mc_drawdown_min: -0.45    # 1-in-20 bad year loses no more than 45% peak to trough
   holdout_drawdown_min: -0.35
+
+# Asset pass rules. Agreed and committed before the end-of-2025 results were worked out.
+# Everything uses prices and accounts available by 31 December 2025, so nothing from 2026 can affect a pass or a fail.
+asset_rules:
+  assets_tested: [TECH, HKEX, SHKP, HSBC, AIA, LINK, GOLD, BITCOIN, BONDS, CASH, TENCENT, CLP, LENOVO, XIAOMI, BYD, ALIBABA, SMIC, GALAXY]
+  view: income + growth. Growth = return on equity x share of profit kept + buy-backs / market value. No valuation change is assumed.
+  evidence: The figures behind its return are in official documents, and its own price history covers the 2021-22 slump. Everyone must pass this.
+  reward: Our view is above the market's return for its risk (risk-free rate + beta x premium).
+  robustness: Our view is still above the market's return after halving our growth estimate.
+  diversification: >-
+    For assets that miss reward or robustness. Moving 10% of an equal-weight mix of the reward passers into the asset must
+    lower volatility in at least 95% of 1,000 block resamples of 2018-2025, and must make the 2021-22 slump smaller.
+  verdict: Evidence, plus either (reward and robustness) or diversification.
