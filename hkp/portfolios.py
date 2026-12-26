@@ -11,14 +11,14 @@ from hkp import charts, screen
 from hkp.data import ROOT, WEEKS, drop_bad_ticks, load_config, to_weekly
 from hkp.optimise import Limits, covariance, max_return
 
-START = "2018-01-12"
+START = screen.START
 HSI = "Hang Seng (Tracker Fund)"
 DROPPED = {"LINK"}                         # passed the asset rules, but the group decided not to hold it
 
 
 def choices(t, cfg, portfolio=None):
-    """The assets that passed and were kept, with the limits on one portfolio."""
-    names = [k for k in t.index if t.Verdict[k].startswith("PASS") and k not in DROPPED]
+    """The assets that passed, were kept and have prices from 2018, with the limits on one portfolio."""
+    names = [k for k in t.index if t.Verdict[k].startswith("PASS") and k not in DROPPED and screen.full_history(t, k)]
     low, tech = cfg["portfolio_min"].get(portfolio, {}), cfg["tech_limit"]
     return names, Limits({"assets": {n: {"min": low.get(n, 0), "max": cfg["portfolio_cap"], "group": "tech" if n in tech["assets"] else "other"} for n in names},
                           "groups": {"tech": [0, tech["max"]]}})

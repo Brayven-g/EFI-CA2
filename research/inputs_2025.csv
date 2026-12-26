@@ -83,6 +83,55 @@ BYD,price,95.1,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.
 ALIBABA,price,142.8,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/9988.HK/history
 SMIC,price,71.35,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0981.HK/history
 GALAXY,price,38.22,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0027.HK/history
+WH_GROUP,profit,1612,USD m,2024-12-31,WH Group 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500499.pdf
+WH_GROUP,equity,10661,USD m,2024-12-31,WH Group 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500499.pdf
+WH_GROUP,equity_prior,9831,USD m,2024-12-31,WH Group 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500499.pdf
+WH_GROUP,dps,0.50,"HKD, 0.10 + 0.40. Leaves out the 0.18 special of February 2025",2024-12-31,WH Group 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500499.pdf
+WH_GROUP,buyback,0,USD m,2024-12-31,WH Group 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500499.pdf
+WH_GROUP,shares,12830,million,2024-12-31,WH Group 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500499.pdf
+CR_BEER,profit,4739,CNY m,2024-12-31,China Resources Beer 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0318/2025031800253.pdf
+CR_BEER,equity,31692,CNY m,2024-12-31,China Resources Beer 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0318/2025031800253.pdf
+CR_BEER,equity_prior,30295,CNY m,2024-12-31,China Resources Beer 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0318/2025031800253.pdf
+CR_BEER,dps,0.76,"CNY, 0.373 + 0.387",2024-12-31,China Resources Beer 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0318/2025031800253.pdf
+CR_BEER,buyback,0,CNY m,2024-12-31,China Resources Beer 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0318/2025031800253.pdf
+CR_BEER,shares,3244.177,million,2024-12-31,China Resources Beer 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0318/2025031800253.pdf
+TINGYI,profit,3734.429,CNY m,2024-12-31,Tingyi 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032400264.pdf
+TINGYI,equity,14229.046,CNY m,2024-12-31,Tingyi 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032400264.pdf
+TINGYI,equity_prior,13894.604,CNY m,2024-12-31,Tingyi 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032400264.pdf
+TINGYI,dps,0.6628,"CNY, 0.3314 + 0.3314 special",2024-12-31,Tingyi 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032400264.pdf
+TINGYI,buyback,0,CNY m,2024-12-31,Tingyi 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032400264.pdf
+TINGYI,shares,5634.395,million,2024-12-31,Tingyi 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032400264.pdf
+HENGAN,profit,2298.535,CNY m,2024-12-31,Hengan 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500169.pdf
+HENGAN,equity,20920.95,CNY m,2024-12-31,Hengan 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500169.pdf
+HENGAN,equity_prior,20395.84,CNY m,2024-12-31,Hengan 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500169.pdf
+HENGAN,dps,1.4,"CNY, 0.70 + 0.70",2024-12-31,Hengan 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500169.pdf
+HENGAN,buyback,0,CNY m,2024-12-31,Hengan 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500169.pdf
+HENGAN,shares,1162.121,million,2024-12-31,Hengan 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500169.pdf
+BUDWEISER,profit,726,USD m,2024-12-31,Budweiser APAC 2024 results release,https://www.budweiserapac.com/uploadfiles/2025/02/20250226072600515.pdf
+BUDWEISER,equity,10184,USD m,2024-12-31,Budweiser APAC 2024 results release,https://www.budweiserapac.com/uploadfiles/2025/02/20250226072600515.pdf
+BUDWEISER,equity_prior,10785,USD m,2024-12-31,Budweiser APAC 2024 results release,https://www.budweiserapac.com/uploadfiles/2025/02/20250226072600515.pdf
+BUDWEISER,dps,0.0566,USD,2024-12-31,Budweiser APAC 2024 results release,https://www.budweiserapac.com/uploadfiles/2025/02/20250226072600515.pdf
+BUDWEISER,buyback,0,USD m,2024-12-31,Budweiser APAC 2024 results release,https://www.budweiserapac.com/uploadfiles/2025/02/20250226072600515.pdf
+BUDWEISER,shares,13187.235,million,2024-12-31,Budweiser APAC 2024 results release,https://www.budweiserapac.com/uploadfiles/2025/02/20250226072600515.pdf
+MENGNIU,profit,104.507,CNY m,2024-12-31,Mengniu annual report 2024,https://www.hkexnews.hk/listedco/listconews/sehk/2025/0428/2025042803458_c.pdf
+MENGNIU,equity,41562.287,CNY m,2024-12-31,Mengniu annual report 2024,https://www.hkexnews.hk/listedco/listconews/sehk/2025/0428/2025042803458_c.pdf
+MENGNIU,equity_prior,44319.959,CNY m,2024-12-31,Mengniu annual report 2024,https://www.hkexnews.hk/listedco/listconews/sehk/2025/0428/2025042803458_c.pdf
+MENGNIU,dps,0.509,CNY,2024-12-31,Mengniu annual report 2024,https://www.hkexnews.hk/listedco/listconews/sehk/2025/0428/2025042803458_c.pdf
+MENGNIU,buyback,254.855,HKD m,2024-12-31,Mengniu annual report 2024,https://www.hkexnews.hk/listedco/listconews/sehk/2025/0428/2025042803458_c.pdf
+MENGNIU,shares,3917.971,million,2024-12-31,Mengniu annual report 2024,https://www.hkexnews.hk/listedco/listconews/sehk/2025/0428/2025042803458_c.pdf
+NONGFU,profit,12123.304,CNY m,2024-12-31,Nongfu Spring 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032501053.pdf
+NONGFU,equity,32287.164,CNY m,2024-12-31,Nongfu Spring 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032501053.pdf
+NONGFU,equity_prior,28570.905,CNY m,2024-12-31,Nongfu Spring 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032501053.pdf
+NONGFU,dps,0.76,CNY,2024-12-31,Nongfu Spring 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032501053.pdf
+NONGFU,buyback,0,CNY m,2024-12-31,Nongfu Spring 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032501053.pdf
+NONGFU,shares,11245.815,million,2024-12-31,Nongfu Spring 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032501053.pdf
+WH_GROUP,price,8.67,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0288.HK/history
+CR_BEER,price,26.22,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0291.HK/history
+TINGYI,price,11.79,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/0322.HK/history
+HENGAN,price,27.9,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/1044.HK/history
+BUDWEISER,price,7.59,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/1876.HK/history
+MENGNIU,price,14.86,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/2319.HK/history
+NONGFU,price,46.84,HKD,2025-12-31,Yahoo Finance closing price,https://finance.yahoo.com/quote/9633.HK/history
 MACRO,usd_hkd,7.7807,HKD,2025-12-31,Yahoo Finance,https://finance.yahoo.com/quote/HKD=X/history
 MACRO,cny_hkd,1.1119,HKD,2025-12-31,Yahoo Finance,https://finance.yahoo.com/quote/CNYHKD=X/history
 MACRO,risk_free,2.461,"%, 5-year government bond",2025-12-03,HKMA tender result,https://www.hkma.gov.hk/eng/news-and-media/press-releases/2025/12/20251203-3/

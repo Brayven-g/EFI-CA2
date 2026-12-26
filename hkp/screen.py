@@ -1,4 +1,4 @@
-"""python -m hkp.screen: tests all 18 assets against the pass rules in prereg.yaml.
+"""python -m hkp.screen: tests all 25 assets against the pass rules in prereg.yaml.
 
 Uses only prices and accounts available by 31 December 2025. Prices from 2026 are cut off before anything is calculated."""
 import numpy as np
@@ -14,10 +14,16 @@ END = "2026-01-01"
 SLUMP = ("2021-02-19", "2022-10-28")
 NAMES = {"TENCENT": ("0700.HK", "Tencent"), "CLP": ("0002.HK", "CLP"), "LENOVO": ("0992.HK", "Lenovo"),
          "XIAOMI": ("1810.HK", "Xiaomi"), "BYD": ("1211.HK", "BYD"), "ALIBABA": ("9988.HK", "Alibaba"),
-         "SMIC": ("0981.HK", "SMIC"), "GALAXY": ("0027.HK", "Galaxy Entertainment")}
+         "SMIC": ("0981.HK", "SMIC"), "GALAXY": ("0027.HK", "Galaxy Entertainment"),
+         "WH_GROUP": ("0288.HK", "WH Group"), "CR_BEER": ("0291.HK", "China Resources Beer"), "TINGYI": ("0322.HK", "Tingyi"),
+         "HENGAN": ("1044.HK", "Hengan"), "BUDWEISER": ("1876.HK", "Budweiser APAC"), "MENGNIU": ("2319.HK", "Mengniu Dairy"),
+         "NONGFU": ("9633.HK", "Nongfu Spring")}
 MONEY = {"HSBC": ("USD", "USD"), "AIA": ("USD", "HKD"), "LENOVO": ("USD", "HKD"), "SMIC": ("USD", "HKD"),
-         "TENCENT": ("CNY", "HKD"), "XIAOMI": ("CNY", "HKD"), "BYD": ("CNY", "CNY"), "ALIBABA": ("CNY", "USD")}   # accounts, dividend
-BUYBACK_HKD = {"TENCENT", "XIAOMI"}
+         "TENCENT": ("CNY", "HKD"), "XIAOMI": ("CNY", "HKD"), "BYD": ("CNY", "CNY"), "ALIBABA": ("CNY", "USD"),
+         "WH_GROUP": ("USD", "HKD"), "CR_BEER": ("CNY", "CNY"), "TINGYI": ("CNY", "CNY"), "HENGAN": ("CNY", "CNY"),
+         "BUDWEISER": ("USD", "USD"), "MENGNIU": ("CNY", "CNY"), "NONGFU": ("CNY", "CNY")}   # accounts, dividend
+BUYBACK_HKD = {"TENCENT", "XIAOMI", "MENGNIU"}
+START = "2018-01-12"
 NO_EVIDENCE = {"TECH": "no official figure for its growth", "BITCOIN": "no earnings to value, and no own prices before 2024"}
 
 
@@ -44,11 +50,13 @@ def company_view(a, d):
 def load_prices(cfg):
     """Weekly returns to the end of 2025. New companies are saved to data/screen.csv, which never holds 2026 prices."""
     path = ROOT / "data" / "screen.csv"
-    if not path.exists():
-        import yfinance as yf
-        px = yf.download([t for t, _ in NAMES.values()], start=cfg["start"], end=END, auto_adjust=True, progress=False)["Close"]
-        px.to_csv(path)
     read = lambda p: pd.read_csv(p, index_col=0, parse_dates=True)
+    old = read(path) if path.exists() else pd.DataFrame()
+    new = [t for t, _ in NAMES.values() if t not in old]
+    if new:
+        import yfinance as yf
+        px = yf.download(new, start=cfg["start"], end=END, auto_adjust=True, progress=False)["Close"]
+        pd.concat([old, px], axis=1).to_csv(path)
     px = pd.concat([read(ROOT / "data" / "prices.csv"), read(path)], axis=1).sort_index()
     w = to_weekly(drop_bad_ticks(px[px.index < END]), END)
     own, out = {}, {}
@@ -74,6 +82,11 @@ def change_in_risk(mix, asset, share=0.10, runs=1000, block=8, seed=0):
     starts = rng.integers(0, len(x), (runs, int(np.ceil(len(x) / block))))
     weeks = (starts[:, :, None] + np.arange(block)).reshape(runs, -1)[:, :len(x)] % len(x)
     return diff(x), float(np.mean([diff(x[i]) < 0 for i in weeks]))
+
+
+def full_history(t, k):
+    """Prices from January 2018, so that it can be compared with the others over the same years."""
+    return str(t["Tested from"][k])[:10] <= START
 
 
 def total(r, a, b):
@@ -107,7 +120,7 @@ def run(changes=None, beta_start=None, share=0.10):
     bench = bench.fillna(0)
     rf, premium = d["MACRO", "risk_free"] / 100, d["MACRO", "premium"] / 100
     recent = r.index >= (beta_start or cfg["market"]["beta_start"])
-    test = r.index >= "2018-01-12"
+    test = r.index >= START
     rows = {}
     for k in r:
         z = r[k][recent].dropna()
@@ -137,7 +150,7 @@ def run(changes=None, beta_start=None, share=0.10):
                    "Robust": k not in ("BONDS", "CASH", "GOLD") and low > market}
     t = pd.DataFrame(rows).T
     core = [k for k in t.index if t.Evidence[k] and t.Reward[k] and t.Robust[k]]
-    mix = r[core][test].dropna().mean(axis=1)
+    mix = r[[k for k in core if full_history(t, k)]][test].dropna().mean(axis=1)     # same years for every asset in the mix
     for k in t.index.difference(core, sort=False):
         z = r[k].reindex(mix.index).dropna()
         base = mix[z.index]

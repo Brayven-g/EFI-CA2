@@ -29,7 +29,13 @@ asset_rules:
 # It was added AFTER seeing the results of the first 18 assets and the portfolios. The pass rules above are unchanged.
 staples_round:
   how_chosen: Every food, drink and household goods company in the Hang Seng Index at 31 December 2025. None was picked by hand.
-  source: Wikipedia's Hang Seng Index list as it stood on 31 December 2025. The index company's own site could not be opened automatically.
+  source: >-
+    Chinese Wikipedia's Hang Seng Index list as it stood on 31 December 2025. Its consumer group has 30 companies, the same number the
+    index company reported. The index company's own site could not be opened automatically.
   assets_tested: [WH_GROUP, CR_BEER, TINGYI, HENGAN, BUDWEISER, MENGNIU, NONGFU]
+  accounts: Reported profit attributable to shareholders and the company's stated total dividend for 2024. Other versions are tested separately.
+  same_timeframe: >-
+    Only assets with prices from January 2018 can join the diversification mix or a portfolio, so that everything is compared over the
+    same years. Budweiser (listed 2019) and Nongfu (listed 2020) are tested on their own shorter history and reported.
   reporting: All seven are reported, pass or fail. This is the last round of assets before 2026 is opened.
   weights: Passers join the choices and the same weight rule is run again. The group sees any change before it is applied.
