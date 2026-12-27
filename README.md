@@ -450,7 +450,10 @@ Assets were chosen with fixed rules using only prices and accounts available by 
 been seen before the rules were written, but they were not used.
 
 The rules for this test were committed in `prereg.yaml` before it was opened: one opening, the weights above, a worst fall no worse than
--35%, and the result reported either way. **Not opened yet.**
+-35%, and the result reported either way.
+
+**It was opened once, on 27 December 2026.** The result is on its own page: [2026 test result](docs/test_2026.md). Anyone still choosing
+weights for another portfolio should fix them before reading it. No figure in this README uses 2026 prices.
 
 ## Limits
 
@@ -471,6 +474,7 @@ The rules for this test were committed in `prereg.yaml` before it was opened: on
 - `research/asset_tests.csv`: the full results.
 - `research/portfolio_results.csv`: the portfolio results.
 - `research/significance.csv`: the significance results.
+- `docs/test_2026.md`: the 2026 test result.
 - `docs/economy.md`: the Hong Kong economy figures.
 
 ## Run it
