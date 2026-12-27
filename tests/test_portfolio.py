@@ -279,6 +279,25 @@ def test_minimums_and_technology_limit():
     assert w["LENOVO"] + w["BYD"] == pytest.approx(0.4) and w["GOLD"] >= 0.05 - 1e-9 and w["BONDS"] >= 0.05 - 1e-9
 
 
+def test_staples_are_added_by_trimming_the_other_shares():
+    names = ["LENOVO", "BYD", "HSBC", "CLP", "GOLD", "BONDS"]
+    staples = list(CFG["portfolio_add"]["High risk"])
+    t = pd.DataFrame({"Blend": [.12, .13, .06, .05, .03, .02, .09, .05, .07], "Verdict": "PASS", "Tested from": "2018-01-12"}, index=names + staples)
+    assert portfolios.choices(t, CFG)[0] == portfolios.choices(t, CFG, "Medium risk")[0] == names
+    pool, lim = portfolios.choices(t, CFG, "High risk")
+    w = pd.Series(lim.random(np.random.default_rng(0)), pool)
+    assert np.allclose(w[staples], 0.05)
+    x = pd.DataFrame(np.random.default_rng(1).normal(0, 0.02, (len(SIM), len(names))), SIM.index, names)
+    before = portfolios.best_weights(t, x, SIM["_BENCH"], {**CFG, "portfolio_add": {}})["High risk"]
+    after = portfolios.best_weights(t, x, SIM["_BENCH"], CFG)["High risk"]
+    assert after.sum() == pytest.approx(1) and np.allclose(after[staples], 0.05)
+    assert np.allclose(after[["GOLD", "BONDS"]], before[["GOLD", "BONDS"]])
+    shares = names[:4]
+    assert np.allclose(after[shares], before[shares] * (1 - 0.15 / before[shares].sum()))
+    with pytest.raises(SystemExit, match="portfolio_add"):
+        portfolios.check_weights({**CFG, "portfolios": CFG["before_staples"]})
+
+
 def test_portfolio_numbers_by_hand(monkeypatch):
     names = ["HSBC", "GOLD", "BONDS", "SHKP"]
     t = pd.DataFrame({"Blend": [.08, .04, .02, .06], "Our view": [.10, .04, .02, .08], "Market": [.06, .04, .02, .04],
@@ -289,7 +308,7 @@ def test_portfolio_numbers_by_hand(monkeypatch):
     assert p["holdings"]["Share of risk"].sum() == pytest.approx(1) and p["holdings"]["Adds to return"].sum() == pytest.approx(0.05)
     assert p["what_if"]["Our view adds nothing"] == pytest.approx(0.04)
     assert p["stress"]["AI crash"] == pytest.approx(0.25 * sum(CFG["shocks"]["AI crash"][k] for k in names))
-    assert p["past"].loc["x"].equals(p["past"].loc["Equal weights, all eight"])
+    assert p["past"].loc["x"].equals(p["past"].loc["Equal weights"])
 
 
 def test_portfolio_weights_come_from_the_assumptions():

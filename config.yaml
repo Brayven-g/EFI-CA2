@@ -61,11 +61,19 @@ portfolio_cap: 0.25
 portfolio_risk: {High risk: 1.0, Medium risk: 0.5}     # share of the Hang Seng's volatility allowed
 portfolio_min: {High risk: {GOLD: 0.05, BONDS: 0.05}}  # group decision, so high risk is not all shares
 tech_limit: {assets: [LENOVO, BYD], max: 0.50}         # group decision. BYD makes cars and batteries, but we count it as technology
-portfolios:
+# Group decision, 27 December 2026, after seeing the 2018-2025 results and before opening 2026: high risk holds 15% in staples, split
+# equally between the three that passed and have prices from 2018. The shares chosen by the rule above are trimmed in proportion.
+portfolio_add: {High risk: {WH_GROUP: 0.05, TINGYI: 0.05, HENGAN: 0.05}}
+before_staples:                                        # kept only to compare with
   High risk:   {LENOVO: 0.25, BYD: 0.25, HSBC: 0.25, CLP: 0.15, GOLD: 0.05, BONDS: 0.05}
+portfolios:
+  High risk:   {LENOVO: 0.21, BYD: 0.21, HSBC: 0.21, CLP: 0.12, GOLD: 0.05, BONDS: 0.05, WH_GROUP: 0.05, TINGYI: 0.05, HENGAN: 0.05}
   Medium risk: {LENOVO: 0.12, BYD: 0.11, HSBC: 0.10, CLP: 0.25, GOLD: 0.04, BONDS: 0.13, CASH: 0.25}
 # Assumed shocks for the new companies. The other assets use `shocks` above. Sizes are ASSUMPTIONS to debate.
 new_shocks:
   LENOVO: {AI crash: -0.45, US-China shock: -0.35, Rates up 1%: -0.15}   # AI: near its worst fall since 2018 (-47%). Others: as for TECH
   BYD:    {AI crash: -0.30, US-China shock: -0.30, Rates up 1%: -0.15}   # US-China: near its 2018 trade war fall (-31%). AI: as for HKEX. Rates: as for TECH
   CLP:    {AI crash: -0.05, US-China shock: -0.10, Rates up 1%: -0.12}   # steady demand, but debt and regulated returns suffer when rates rise
+  WH_GROUP: {AI crash: -0.10, US-China shock: -0.25, Rates up 1%: -0.08}  # sells everyday food, but earns much of its profit in the US through Smithfield
+  TINGYI:   {AI crash: -0.08, US-China shock: -0.12, Rates up 1%: -0.08}  # noodles and drinks sold in mainland China, so little direct exposure
+  HENGAN:   {AI crash: -0.08, US-China shock: -0.12, Rates up 1%: -0.08}  # tissues and hygiene goods sold in mainland China, as for Tingyi

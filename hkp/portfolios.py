@@ -14,24 +14,34 @@ from hkp.optimise import Limits, covariance, max_return
 START = screen.START
 HSI = "Hang Seng (Tracker Fund)"
 DROPPED = {"LINK"}                         # passed the asset rules, but the group decided not to hold it
-UNDECIDED = {"WH_GROUP", "TINGYI", "HENGAN"}   # passed in the second round; the group has not decided whether to use them
+STAPLES = {"WH_GROUP", "TINGYI", "HENGAN"}     # second round: only used where portfolio_add in config.yaml says so
 
 
 def choices(t, cfg, portfolio=None):
-    """The assets that passed, were kept and have prices from 2018, with the limits on one portfolio."""
-    names = [k for k in t.index if t.Verdict[k].startswith("PASS") and k not in DROPPED | UNDECIDED and screen.full_history(t, k)]
-    low, tech = cfg["portfolio_min"].get(portfolio, {}), cfg["tech_limit"]
-    return names, Limits({"assets": {n: {"min": low.get(n, 0), "max": cfg["portfolio_cap"], "group": "tech" if n in tech["assets"] else "other"} for n in names},
+    """The assets that passed, were kept and have prices from 2018, with the limits on one portfolio. Added staples are fixed."""
+    add = cfg["portfolio_add"].get(portfolio, {})
+    names = [k for k in t.index if t.Verdict[k].startswith("PASS") and k not in DROPPED | (STAPLES - set(add)) and screen.full_history(t, k)]
+    low, tech = {**cfg["portfolio_min"].get(portfolio, {}), **add}, cfg["tech_limit"]
+    return names, Limits({"assets": {n: {"min": low.get(n, 0), "max": add.get(n, cfg["portfolio_cap"]), "group": "tech" if n in tech["assets"] else "other"} for n in names},
                           "groups": {"tech": [0, tech["max"]]}})
 
 
 def best_weights(t, r, bench, cfg):
-    """Highest expected return with volatility at or below a share of the Hang Seng's."""
-    names, _ = choices(t, cfg)
+    """Highest expected return with volatility at or below a share of the Hang Seng's. Any staples are then added by
+    trimming every asset without a minimum in proportion."""
+    first = {**cfg, "portfolio_add": {}}
+    names, _ = choices(t, first)
     h = r[r.index >= START]
     cov, market = covariance(h[names].values), covariance(bench[h.index].values[:, None])[0, 0] ** 0.5
     mu = t.Blend[names].values.astype(float)
-    return pd.DataFrame({n: max_return(mu, cov, choices(t, cfg, n)[1], k * market)[0] for n, k in cfg["portfolio_risk"].items()}, index=names)
+    out = {}
+    for n, k in cfg["portfolio_risk"].items():
+        w = pd.Series(max_return(mu, cov, choices(t, first, n)[1], k * market)[0], names)
+        add = pd.Series({a: x for a, x in cfg["portfolio_add"].get(n, {}).items() if a in t.index}, dtype=float)
+        free = ~w.index.isin(list(cfg["portfolio_min"].get(n, {})))
+        w[free] *= 1 - add.sum() / w[free].sum()
+        out[n] = pd.concat([w, add])
+    return pd.DataFrame(out).reindex([a for a in t.index if any(a in w for w in out.values())]).fillna(0)
 
 
 def check_weights(cfg):
@@ -40,6 +50,8 @@ def check_weights(cfg):
             raise SystemExit(f"{name}: weights must add to 100% with none above {cfg['portfolio_cap']:.0%}.")
         if any(w.get(k, 0) < v - 1e-9 for k, v in cfg["portfolio_min"].get(name, {}).items()):
             raise SystemExit(f"{name}: below a minimum in portfolio_min.")
+        if any(abs(w.get(k, 0) - v) > 1e-9 for k, v in cfg["portfolio_add"].get(name, {}).items()):
+            raise SystemExit(f"{name}: does not match portfolio_add.")
         if sum(w.get(k, 0) for k in cfg["tech_limit"]["assets"]) > cfg["tech_limit"]["max"] + 1e-9:
             raise SystemExit(f"{name}: more than {cfg['tech_limit']['max']:.0%} in technology.")
 
@@ -76,7 +88,7 @@ def analyse(name, w, t, r, bench, cfg, rf, even, rand):
                              "Share of risk": v * (cov @ v) / vol**2}, index=names)
     sim = forecast(r, bench, t, w, cfg)
     ours = held(h, w, cfg)
-    past = pd.DataFrame({name: bt.metrics(ours, cash), "Equal weights, all eight": bt.metrics(even, cash), HSI: bt.metrics(bench[h.index], cash)}).T
+    past = pd.DataFrame({name: bt.metrics(ours, cash), "Equal weights": bt.metrics(even, cash), HSI: bt.metrics(bench[h.index], cash)}).T
     past["Beta"] = [bt.beta(z, bench[h.index]) for z in (ours, even, bench[h.index])]
     full = r[names].dropna()
     stress = {k: sum(w[n] * shock(cfg, k, n) for n in names) for k in cfg["shocks"]}
@@ -98,13 +110,13 @@ def run():
     x = screen.run()
     t, r, bench, d = x["table"], x["returns"], x["bench"], screen.load_inputs()
     cash = t.Blend["CASH"]
-    # Benchmarks for the weights: equal weights and 1,000 random mixes of the same eight assets under each portfolio's own limits
-    names, _ = choices(t, cfg)
+    # Benchmarks for the weights: equal weights and 1,000 random mixes of the assets each portfolio can hold, under its own limits
+    pool = {n: choices(t, cfg, n) for n in cfg["portfolios"]}
     h, b = r[r.index >= START], cfg["backtest"]
-    even = held(h, dict.fromkeys(names, 1 / len(names)), cfg)
-    rand = {n: bt.random_portfolios(h[names].values, choices(t, cfg, n)[1], range(0, len(h), b["rebalance_weeks"]), b["cost"], b["cash_rate"])
-            for n in cfg["portfolios"]}
-    res = {n: analyse(n, w, t, r, bench, cfg, cash, even, rand[n]) for n, w in cfg["portfolios"].items()}
+    even = {n: held(h, dict.fromkeys(names, 1 / len(names)), cfg) for n, (names, _) in pool.items()}
+    rand = {n: bt.random_portfolios(h[names].values, lim, range(0, len(h), b["rebalance_weeks"]), b["cost"], b["cash_rate"])
+            for n, (names, lim) in pool.items()}
+    res = {n: analyse(n, w, t, r, bench, cfg, cash, even[n], rand[n]) for n, w in cfg["portfolios"].items()}
     # The Hang Seng, worked out the same way
     mid = (d["MACRO", "risk_free"] + d["MACRO", "premium"]) / 100
     h = bench[bench.index >= START]

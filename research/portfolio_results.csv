@@ -1,31 +1,31 @@
 portfolio,section,measure,value
-High risk,summary,Expected return,0.0894
-High risk,summary,Volatility,0.2042
-High risk,summary,Beta,0.6280
-High risk,summary,Return above cash per unit of risk,0.2870
-High risk,summary,1 in 20 worst,-0.0906
-High risk,summary,Bear,0.0124
-High risk,summary,Base,0.0874
-High risk,summary,Bull,0.1694
-High risk,summary,1 in 20 best,0.2952
-High risk,summary,Chance of a loss,0.2133
-High risk,stress,AI crash,-0.2290
-High risk,stress,US-China shock,-0.2355
-High risk,stress,Rates up 1%,-0.0930
-High risk,stress,China crash 2015-16,-0.2975
-High risk,stress,Trade war 2018,-0.1033
-High risk,stress,Covid 2020,-0.2293
-High risk,stress,HK slump 2021-22,-0.2330
-High risk,what_if,Base case,0.0894
-High risk,what_if,25% trust in our view,0.0726
-High risk,what_if,75% trust in our view,0.1061
-High risk,what_if,Growth halved,0.0676
-High risk,what_if,Lenovo and BYD only earn the market's return,0.0621
-High risk,what_if,Our view adds nothing,0.0559
-High risk,year,Chance of losing money in a year,0.2386
-High risk,year,Middle outcome,0.1580
-High risk,year,"1-in-20 bad year, return",-0.1804
-High risk,year,"1-in-20 bad year, worst fall",-0.2935
+High risk,summary,Expected return,0.0859
+High risk,summary,Volatility,0.1885
+High risk,summary,Beta,0.6004
+High risk,summary,Return above cash per unit of risk,0.2928
+High risk,summary,1 in 20 worst,-0.0816
+High risk,summary,Bear,0.0156
+High risk,summary,Base,0.0840
+High risk,summary,Bull,0.1578
+High risk,summary,1 in 20 best,0.2717
+High risk,summary,Chance of a loss,0.1983
+High risk,stress,AI crash,-0.2045
+High risk,stress,US-China shock,-0.2210
+High risk,stress,Rates up 1%,-0.0906
+High risk,stress,China crash 2015-16,-0.3029
+High risk,stress,Trade war 2018,-0.1272
+High risk,stress,Covid 2020,-0.2141
+High risk,stress,HK slump 2021-22,-0.2307
+High risk,what_if,Base case,0.0859
+High risk,what_if,25% trust in our view,0.0702
+High risk,what_if,75% trust in our view,0.1017
+High risk,what_if,Growth halved,0.0663
+High risk,what_if,Lenovo and BYD only earn the market's return,0.0630
+High risk,what_if,Our view adds nothing,0.0545
+High risk,year,Chance of losing money in a year,0.2448
+High risk,year,Middle outcome,0.1416
+High risk,year,"1-in-20 bad year, return",-0.1663
+High risk,year,"1-in-20 bad year, worst fall",-0.2753
 Medium risk,summary,Expected return,0.0609
 Medium risk,summary,Volatility,0.1050
 Medium risk,summary,Beta,0.3105

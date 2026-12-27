@@ -1,6 +1,6 @@
 """python -m hkp.significance: which claims about the portfolios are statistically significant?
 
-8-week blocks of past weeks are re-dealt 10,000 times. Added after the other checks, and it changes no weights."""
+8-week blocks of past weeks are re-dealt 10,000 times. Added after the other checks. It changes no weights."""
 import numpy as np
 import pandas as pd
 
@@ -35,12 +35,16 @@ def main():
     cfg, _ = load_config()
     r, _, bench = screen.load_prices(cfg)
     t = pd.read_csv(ROOT / "research" / "asset_tests.csv", index_col=0)
-    names, _ = portfolios.choices(t, cfg)
-    r, rows = r[names].dropna(), {}
+    pool = {n: portfolios.choices(t, cfg, n)[0] for n in cfg["portfolios"]}
+    first, _ = portfolios.choices(t, cfg)
+    r, rows = r[sorted(set().union(*pool.values()))].dropna(), {}
+    equal = lambda h, names: portfolios.held(h, dict.fromkeys(names, 1 / len(names)), cfg)
     for period, (a, b) in PERIODS.items():
         h = r[(r.index >= a) & (r.index < b)]
-        others = {"Hang Seng": bench[h.index].values, "Equal weights": portfolios.held(h, dict.fromkeys(names, 1 / len(names)), cfg)}
         for n, w in cfg["portfolios"].items():
+            others = {"Hang Seng": bench[h.index].values, "Equal weights": equal(h, pool[n])}
+            if n in cfg["before_staples"]:
+                others |= {"Equal weights, first eight": equal(h, first), "Before staples": portfolios.held(h, cfg["before_staples"][n], cfg)}
             for o, z in others.items():
                 rows[period, n, o] = compare(portfolios.held(h, w, cfg), z, cfg["backtest"]["cash_rate"])
     out = pd.DataFrame(rows).T.rename_axis(["period", "portfolio", "against"])
