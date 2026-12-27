@@ -142,3 +142,13 @@ BONDS,fee,0.26,%,2024-09-30,research/inputs.csv,BONDS fee row
 GOLD,inflation,2.0,"%, Federal Reserve target",2025-12-10,Federal Reserve projections,https://www.newyorkfed.org/medialibrary/media/markets/fomc-economicprojections-20251210.pdf
 GOLD,real_return,1.3,"% a year, 1900-2025",2025-12-31,research/inputs.csv,GOLD real_return row (published March 2026)
 GOLD,fee,0.4,%,2025-12-31,research/inputs.csv,GOLD fee row
+BYD,dividend_tax,10,"%, taken off dividends on shares held through a broker. 0 if registered in a person's own name",2025-03-24,"BYD annual report 2024, Report of the Directors",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032401228.pdf
+LENOVO,dividend_tax,0,%,2025-05-22,"Exchange dividend form, withholding tax not applicable",https://doc.irasia.com/listco/hk/lenovo/announcement/a250522.pdf
+WH_GROUP,dividend_tax,0,%,2025-03-25,"Exchange dividend form, withholding tax not applicable",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500579.pdf
+TINGYI,dividend_tax,0,%,2025-03-24,"Exchange dividend form, withholding tax not applicable",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032400368.pdf
+HENGAN,dividend_tax,0,%,2025-03-25,"Exchange dividend form, withholding tax not applicable",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500171.pdf
+BYD,china_sales,71.4,"%, 555,218 of CNY 777,102 m. Includes Hong Kong, Macau and Taiwan",2024-12-31,BYD annual report 2024,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032401228.pdf
+LENOVO,china_sales,23.0,"%, 15,901 of USD 69,077 m",2025-03-31,"Lenovo annual results, year to March 2025",https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0522/2025052200193.pdf
+WH_GROUP,china_sales,32.5,"%, 8,418 of USD 25,941 m",2024-12-31,WH Group 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500499.pdf
+TINGYI,china_sales,99,"%, stated as over 99",2024-12-31,Tingyi 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0324/2025032400264.pdf
+HENGAN,china_sales,92.8,"%, all but 5.1 overseas and about 2.1 Malaysia",2024-12-31,Hengan 2024 annual results,https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0325/2025032500169.pdf

@@ -4,7 +4,7 @@ We tested 25 assets. **Thirteen passed and twelve failed.** The last seven, all 
 The portfolio holds three of them.
 Educational only, not investment advice.
 
-**Jump to:** [Weights](#the-portfolio) | [How the weights were chosen](#how-the-weights-were-chosen) | [Portfolio stress tests](#stress-tests) |
+**Jump to:** [Weights](#the-portfolio) | [How the weights were chosen](#how-the-weights-were-chosen) | [Portfolio stress tests](#stress-tests) | [Tax and the yuan](#tax-and-the-yuan) |
 [Stress tests for each asset](#stress-tests-real-episodes) | [Correlations](#how-the-assets-move-together) | [Checks](#checks) | [2026 test](#the-2026-test) | [Assumptions](#assumptions)
 
 ## Results
@@ -189,6 +189,49 @@ The result for each asset is under [Stress tests: real episodes](#stress-tests-r
 **Limits of these tests.** The 2022 dates overlap the 2021-22 slump and end at the market's low, so they show a bad stretch, not the
 effect of rates alone. Past events cannot cover a crisis that has not happened yet.
 
+### Tax and the yuan
+
+Worked out after the 2026 test, using data to the end of 2025 only. It changes no weights. The other tables are before tax and assume
+the yuan does not move.
+
+| Expected return a year | High risk |
+|---|---|
+| Before tax | 8.59% |
+| Dividend tax | -0.03% |
+| **After tax** | **8.56%** |
+| After tax, if the yuan keeps falling as it did in 2018-2025 | 8.23% |
+
+**Tax is very small.** This is for an individual investor in Hong Kong, which does not tax dividends or long-term share gains. The only
+holding with tax taken off is BYD: 10% of its dividend if the shares are held through a broker, as most are. It is 0% for shares
+registered in a person's own name. Lenovo, WH Group, Tingyi and Hengan state that no withholding tax applies, and HSBC withholds none. If
+all five mainland-linked holdings were taxed 10%, the cost would still be only 0.21% a year. Stamp duty is part of the trading cost.
+
+**About 31% of the portfolio is earned in yuan.** This is each weight times the company's share of sales made in China.
+
+| Holding | Weight | Sales in China | Earned in yuan |
+|---|---|---|---|
+| BYD | 21% | 71% | 15.0% |
+| Tingyi | 5% | over 99% | 5.0% |
+| Lenovo | 21% | 23% | 4.8% |
+| Hengan | 5% | 93% | 4.6% |
+| WH Group | 5% | 32% | 1.6% |
+| **Total** | | | **31.0%** |
+
+So a 10% fall in the yuan would cost the portfolio about 3.1%. These are real moves against the Hong Kong dollar, not assumed ones:
+
+| Yuan, January 2018 to December 2025 | Move | Effect on the portfolio |
+|---|---|---|
+| Average a year | -1.1% | -0.3% |
+| Worst 52 weeks | -11.6% | -3.6% |
+| Best 52 weeks | +12.1% | +3.7% |
+| Largest fall from a peak | -15.2% | -4.7% |
+
+**Do not add these to the stress tests.** Past share prices already include what the yuan did at the time.
+
+**This is an estimate.** It assumes a share's value moves one for one with its yuan sales. A weaker yuan can also help exporters such as
+BYD and Lenovo. BYD's figure includes Hong Kong, Macau and Taiwan. HSBC and CLP also earn some money in mainland China, which is not
+counted.
+
 ### How it would have done
 
 | 2018-2025, after costs | Return a year | Volatility | Sharpe | Worst fall | Beta |
@@ -268,7 +311,8 @@ use the same years for every asset, so this limit stays. Our growth assumptions 
 | Rebalancing and trading cost | Every 13 weeks, 0.2% of each trade | Judgement |
 | Stress tests | Actual price moves | History; no assumed sizes |
 | Cash return in the historical test | 2.0% a year | Assumed average |
-| Not modelled | Tax and yuan moves | To be estimated after the 2026 test, without changing the weights |
+| Tax | Individual investor in Hong Kong, shares held through a broker | Company filings |
+| Yuan | No change in the main tables; real past moves shown separately | Yahoo exchange rates; company sales by region |
 
 ## Pass rules
 
@@ -475,6 +519,7 @@ weights for another portfolio should fix them before reading it. No figure in th
 - `research/portfolio_results.csv`: the portfolio results.
 - `research/significance.csv`: the significance results.
 - `docs/test_2026.md`: the 2026 test result.
+- `research/tax_yuan.csv`: the tax and yuan results.
 - `docs/economy.md`: the Hong Kong economy figures.
 
 ## Run it
@@ -488,7 +533,8 @@ python run.py                     # downloads prices the first time
 python -m hkp.screen              # the 25 asset tests
 python -m hkp.portfolios          # the portfolio, about a minute
 python -m hkp.significance        # which claims are significant
-python -m pytest -q               # 58 tests
+python -m hkp.tax_yuan            # dividend tax and the yuan
+python -m pytest -q               # 59 tests
 ```
 
 Run `run.py` first, because it downloads the prices the others need. Its own report covers an old draft portfolio, so ignore

@@ -10,7 +10,7 @@ import yaml
 
 import run
 from hkp import backtest as bt
-from hkp import data, optimise, portfolios, screen, significance, views
+from hkp import data, optimise, portfolios, screen, significance, tax_yuan, views
 from hkp.optimise import Limits, covariance, history_returns, max_return, min_variance
 
 CFG, GATES = data.load_config()
@@ -261,6 +261,15 @@ def test_significance_by_hand():
     same, half = significance.compare(z, z, 0.02), significance.compare(z / 2, z, 0.02)
     assert same["Volatility ratio"] == pytest.approx(1) and same["Sharpe gap"] == pytest.approx(0)
     assert half["Volatility ratio"] == pytest.approx(0.5) and half["Not calmer"] == 0
+
+
+def test_tax_and_yuan_by_hand():
+    w, t = {"BYD": 0.5, "CLP": 0.5}, pd.DataFrame({"Income": [0.04, 0.05]}, index=["BYD", "CLP"])
+    d = {("BYD", "dividend_tax"): 10, ("BYD", "china_sales"): 60}
+    assert tax_yuan.tax_cost(w, t, d) == pytest.approx(0.002)
+    assert tax_yuan.yuan_share(w, d).to_dict() == pytest.approx({"BYD": 0.3, "CLP": 0})
+    m = tax_yuan.moves(pd.Series(np.linspace(1, 0.9, 53)))
+    assert m["Average a year"] == m["Worst 52 weeks"] == pytest.approx(-0.1) and m["Largest fall from a peak"] == pytest.approx(-0.1)
 
 
 def test_minimums_and_technology_limit():
