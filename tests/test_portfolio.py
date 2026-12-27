@@ -19,8 +19,6 @@ SIM = data.simulate(CFG)
 
 
 def test_config_is_consistent():
-    for s in CFG["shocks"].values():
-        assert set(s) == set(CFG["assets"])
     assert LIM.ok(LIM.vertex(np.ones(len(LIM.lo))))
 
 
@@ -239,12 +237,11 @@ def test_asset_tests_never_see_2026(tmp_path, monkeypatch):
 
 
 # ---- final portfolios
-def test_portfolio_weights_and_shocks_are_complete():
+def test_portfolio_holds_only_assets_that_passed():
     portfolios.check_weights(CFG)
     passed = pd.read_csv(data.ROOT / "research" / "asset_tests.csv", index_col=0).Verdict.str.startswith("PASS")
     for w in CFG["portfolios"].values():
         assert all(passed[k] for k in w) and "LINK" not in w
-        assert all(np.isfinite(portfolios.shock(CFG, s, k)) for s in CFG["shocks"] for k in w)
 
 
 @pytest.mark.parametrize("w", [{"HSBC": 0.5, "CLP": 0.5}, {"HSBC": 0.25, "CLP": 0.25}])
@@ -283,7 +280,7 @@ def test_staples_are_added_by_trimming_the_other_shares():
     names = ["LENOVO", "BYD", "HSBC", "CLP", "GOLD", "BONDS"]
     staples = list(CFG["portfolio_add"]["High risk"])
     t = pd.DataFrame({"Blend": [.12, .13, .06, .05, .03, .02, .09, .05, .07], "Verdict": "PASS", "Tested from": "2018-01-12"}, index=names + staples)
-    assert portfolios.choices(t, CFG)[0] == portfolios.choices(t, CFG, "Medium risk")[0] == names
+    assert portfolios.choices(t, CFG)[0] == portfolios.choices(t, CFG, "x")[0] == names
     pool, lim = portfolios.choices(t, CFG, "High risk")
     w = pd.Series(lim.random(np.random.default_rng(0)), pool)
     assert np.allclose(w[staples], 0.05)
@@ -307,24 +304,41 @@ def test_portfolio_numbers_by_hand(monkeypatch):
     assert p["summary"]["Expected return"] == pytest.approx(0.05) and p["summary"]["Beta"] == pytest.approx(0.5)
     assert p["holdings"]["Share of risk"].sum() == pytest.approx(1) and p["holdings"]["Adds to return"].sum() == pytest.approx(0.05)
     assert p["what_if"]["Our view adds nothing"] == pytest.approx(0.04)
-    assert p["stress"]["AI crash"] == pytest.approx(0.25 * sum(CFG["shocks"]["AI crash"][k] for k in names))
+    a, b = CFG["episodes"]["Covid 2020"]
+    covid = SIM.loc[(SIM.index > a) & (SIM.index <= b), names]
+    assert p["stress"]["Covid 2020"] == pytest.approx(0.25 * ((1 + covid).prod() - 1).sum())
     assert p["past"].loc["x"].equals(p["past"].loc["Equal weights"])
 
 
 def test_portfolio_weights_come_from_the_assumptions():
     names = ["HSBC", "GOLD", "BONDS", "SHKP", "LINK", "HKEX"]
     t = pd.DataFrame({"Blend": [.08, .03, .02, .07, .30, .30], "Verdict": ["PASS: reward"] * 5 + ["FAIL"], "Tested from": "2018-01-12"}, index=names)
-    cfg = {**CFG, "portfolio_cap": 0.4}
+    cfg = {**CFG, "portfolio_cap": 0.4, "portfolio_risk": {"High risk": 1.0, "Half": 0.5}}
     w = portfolios.best_weights(t, SIM, SIM["_BENCH"], cfg)
     h = SIM[SIM.index >= portfolios.START]
     market = covariance(h[["_BENCH"]].values)[0, 0] ** 0.5
     assert "LINK" not in w.index and "HKEX" not in w.index       # dropped, and failed
-    for n, k in CFG["portfolio_risk"].items():
+    for n, k in cfg["portfolio_risk"].items():
         v = w[n].values
         assert v.sum() == pytest.approx(1) and v.max() <= 0.4 + 1e-6
         assert all(w.loc[a, n] >= low - 1e-6 for a, low in CFG["portfolio_min"].get(n, {}).items())
         assert (v @ covariance(h[w.index].values) @ v) ** 0.5 <= k * market + 1e-4
-    assert w["High risk"] @ t.Blend[w.index] >= w["Medium risk"] @ t.Blend[w.index]
+    assert w["High risk"] @ t.Blend[w.index] >= w["Half"] @ t.Blend[w.index]
+
+
+def test_missing_prices_stop_the_2026_test_before_it_is_opened(tmp_path, monkeypatch):
+    (tmp_path / "config.yaml").write_bytes((data.ROOT / "config.yaml").read_bytes())
+    monkeypatch.setattr(portfolios, "ROOT", tmp_path)
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    def download(tickers, start, auto_adjust, progress):
+        px = pd.DataFrame(1.0, pd.bdate_range(start, "2026-06-30"), tickers)
+        px.iloc[:, 0] = np.nan
+        px.columns = pd.MultiIndex.from_product([["Close"], tickers])
+        return px
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(download=download))
+    with pytest.raises(SystemExit, match="not opened"):
+        portfolios.holdout(CFG, GATES)
+    assert not (tmp_path / "holdout_log.json").exists()
 
 
 def test_portfolio_holdout_uses_2026_only_and_flags_new_weights(tmp_path, monkeypatch, capsys):
@@ -367,8 +381,11 @@ def test_stress_by_hand():
     w = np.zeros(len(LIM.names))
     w[LIM.names.index("TECH")] = 1
     t = bt.stress(w, SIM, CFG, LIM.names)
-    assert t.loc["AI crash", "1x"] == pytest.approx(CFG["shocks"]["AI crash"]["TECH"])
-    assert t.loc["AI crash", "1.5x"] == pytest.approx(1.5 * CFG["shocks"]["AI crash"]["TECH"])
+    a, b = CFG["episodes"]["Covid 2020"]
+    part = SIM["TECH"][(SIM.index > a) & (SIM.index <= b)]
+    loss = (1 + part).prod() - 1
+    assert t.loc["Covid 2020", "1x"] == pytest.approx(loss)
+    assert t.loc["Covid 2020", "1.5x"] == pytest.approx(1.5 * loss - 0.5 * CFG["leverage"]["borrow_rate"] * len(part) / 52)
 
 
 # ---- data

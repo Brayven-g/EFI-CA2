@@ -1,4 +1,4 @@
-"""Slide-ready charts, in the quant-research house colours."""
+"""Slide-ready charts."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

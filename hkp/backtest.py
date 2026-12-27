@@ -79,7 +79,7 @@ def asset_metrics(r, market, cash_rate):
 
 def deflated_sharpe(r, trial_sharpes, cash_rate):
     """Chance the Sharpe is genuinely above what the luckiest of N settings would show (Bailey & Lopez de Prado
-    2014; adapted from qr/optimize.py). V[SR] uses the larger of the spread across trials and the sampling error,
+    2014). V[SR] uses the larger of the spread across trials and the sampling error,
     because these trials are near copies of each other and their spread alone would set the bar too low."""
     e = np.asarray(r) - cash_rate / WEEKS
     sr, n, t = e.mean() / e.std(ddof=1), len(trial_sharpes), len(e)
@@ -137,7 +137,7 @@ def ranges(sims, labels):
 
 
 def stress(w, r, cfg, names):
-    """Loss in each assumed shock and real episode, with and without borrowing."""
+    """Loss in each real episode, with and without borrowing."""
     lev = cfg["leverage"]
     rows = {}
 
@@ -145,8 +145,6 @@ def stress(w, r, cfg, names):
         base = float(w @ asset_ret)
         rows[label] = {"Type": kind, **{f"{L:g}x": L * base - (L - 1) * lev["borrow_rate"] * weeks / WEEKS
                                         for L in lev["levels"]}}
-    for k, s in cfg["shocks"].items():
-        add(k, "assumed", np.array([s[a] for a in names]), 0)
     for k, (a, b) in cfg["episodes"].items():
         part = r.loc[(r.index > a) & (r.index <= b), names]
         if r.index[0] <= pd.Timestamp(a) and len(part):

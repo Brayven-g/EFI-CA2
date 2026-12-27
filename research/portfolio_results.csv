@@ -9,13 +9,12 @@ High risk,summary,Base,0.0840
 High risk,summary,Bull,0.1578
 High risk,summary,1 in 20 best,0.2717
 High risk,summary,Chance of a loss,0.1983
-High risk,stress,AI crash,-0.2045
-High risk,stress,US-China shock,-0.2210
-High risk,stress,Rates up 1%,-0.0906
 High risk,stress,China crash 2015-16,-0.3029
 High risk,stress,Trade war 2018,-0.1272
 High risk,stress,Covid 2020,-0.2141
 High risk,stress,HK slump 2021-22,-0.2307
+High risk,stress,US rate rises 2022,-0.1781
+High risk,stress,US tariffs 2025,-0.1089
 High risk,what_if,Base case,0.0859
 High risk,what_if,25% trust in our view,0.0702
 High risk,what_if,75% trust in our view,0.1017
@@ -26,33 +25,6 @@ High risk,year,Chance of losing money in a year,0.2448
 High risk,year,Middle outcome,0.1416
 High risk,year,"1-in-20 bad year, return",-0.1663
 High risk,year,"1-in-20 bad year, worst fall",-0.2753
-Medium risk,summary,Expected return,0.0609
-Medium risk,summary,Volatility,0.1050
-Medium risk,summary,Beta,0.3105
-Medium risk,summary,Return above cash per unit of risk,0.2869
-Medium risk,summary,1 in 20 worst,-0.0320
-Medium risk,summary,Bear,0.0234
-Medium risk,summary,Base,0.0607
-Medium risk,summary,Bull,0.0994
-Medium risk,summary,1 in 20 best,0.1558
-Medium risk,summary,Chance of a loss,0.1384
-Medium risk,stress,AI crash,-0.1099
-Medium risk,stress,US-China shock,-0.1223
-Medium risk,stress,Rates up 1%,-0.0720
-Medium risk,stress,China crash 2015-16,-0.1260
-Medium risk,stress,Trade war 2018,-0.0216
-Medium risk,stress,Covid 2020,-0.1358
-Medium risk,stress,HK slump 2021-22,-0.1518
-Medium risk,what_if,Base case,0.0609
-Medium risk,what_if,25% trust in our view,0.0510
-Medium risk,what_if,75% trust in our view,0.0708
-Medium risk,what_if,Growth halved,0.0492
-Medium risk,what_if,Lenovo and BYD only earn the market's return,0.0483
-Medium risk,what_if,Our view adds nothing,0.0411
-Medium risk,year,Chance of losing money in a year,0.1988
-Medium risk,year,Middle outcome,0.0950
-Medium risk,year,"1-in-20 bad year, return",-0.0864
-Medium risk,year,"1-in-20 bad year, worst fall",-0.1685
 Hang Seng (Tracker Fund),summary,Expected return,0.0747
 Hang Seng (Tracker Fund),summary,Volatility,0.2149
 Hang Seng (Tracker Fund),summary,Beta,1.0000
@@ -67,3 +39,5 @@ Hang Seng (Tracker Fund),stress,China crash 2015-16,-0.3157
 Hang Seng (Tracker Fund),stress,Trade war 2018,-0.2268
 Hang Seng (Tracker Fund),stress,Covid 2020,-0.2089
 Hang Seng (Tracker Fund),stress,HK slump 2021-22,-0.4825
+Hang Seng (Tracker Fund),stress,US rate rises 2022,-0.2528
+Hang Seng (Tracker Fund),stress,US tariffs 2025,-0.1054

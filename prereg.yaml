@@ -1,4 +1,4 @@
-# Pass marks, fixed before the real data is downloaded (same idea as qr/prereg.py in quant-research).
+# Pass marks. Rule: they are fixed before the real data is downloaded.
 # Changing a number after seeing results is allowed only if you say so in the presentation.
 # 26 December 2026: none of these pass marks changed. AFTER seeing the 2018-2025 results we changed how today's weights
 # are chosen: sourced return views blended with CAPM, instead of placeholder views blended with past returns.
@@ -42,4 +42,14 @@ staples_round:
   outcome: >-
     27 December 2026, before opening 2026. This departs from the line above. Left to itself, the weight rule would put all of a 15% staples
     share in WH Group and raise volatility. After seeing the 2018-2025 results, the group instead chose 5% each in WH Group, Tingyi and
-    Hengan for high risk, and trimmed the four other shares in proportion. Medium risk is unchanged. No pass mark or pass rule changed.
+    Hengan for high risk, and trimmed the four other shares in proportion. No pass mark or pass rule changed.
+
+# The 2026 test. Committed on 27 December 2026, before it was opened.
+# The assumed shocks were removed the same day and replaced with real episodes. Shocks never affected the weights.
+holdout_2026:
+  portfolio: High risk only, with the weights in config.yaml.
+  period: Every full week from the start of 2026 to the last completed Friday before the test is run.
+  pass_mark: Worst fall no worse than holdout_drawdown_min above. This is the only pass or fail.
+  also_reported: Return, volatility, equal weights of the same nine assets, the Hang Seng and each asset. None of these is a pass mark.
+  expected_range: Our model's 90% range for one year is -21.6% to +47.6%, with a middle of 9.0%.
+  afterwards: The result is reported either way, and the weights and pass marks do not change because of it.

@@ -239,7 +239,7 @@ below). A low Sharpe alone is no reason to drop an asset: one that moves differe
 - Before the ETFs listed, tech uses KWEB (US-listed China internet shares) and bitcoin uses BTC-USD.
 - Before April 2024 the bond fund uses 3141.HK (Asia USD investment-grade bonds), a weak match.
 - Cash and borrowing rates are fixed averages, not the actual rates of each year.
-- Shock sizes and expected-return views are assumptions.
+- Expected-return views are assumptions.
 """
     (out / "report.md").write_text(report, encoding="utf-8")
     print(table.map(pct).to_string(), f"\n\nExpected {pct(ret)}, volatility {pct(vol)}\n")

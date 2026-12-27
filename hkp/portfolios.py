@@ -1,4 +1,4 @@
-"""python -m hkp.portfolios             tests the portfolios in config.yaml on data to the end of 2025
+"""python -m hkp.portfolios             tests the portfolio in config.yaml on data to the end of 2025
 python -m hkp.portfolios --holdout   opens 2026: do this once, after the group has fixed the weights"""
 import argparse
 import hashlib
@@ -56,11 +56,6 @@ def check_weights(cfg):
             raise SystemExit(f"{name}: more than {cfg['tech_limit']['max']:.0%} in technology.")
 
 
-def shock(cfg, scenario, asset):
-    new = cfg["new_shocks"]
-    return new[asset][scenario] if asset in new else cfg["shocks"][scenario][asset]
-
-
 def held(r, w, cfg):
     """Weekly returns after costs, rebalanced every 13 weeks."""
     x, step = r[list(w)].values, cfg["backtest"]["rebalance_weeks"]
@@ -91,8 +86,7 @@ def analyse(name, w, t, r, bench, cfg, rf, even, rand):
     past = pd.DataFrame({name: bt.metrics(ours, cash), "Equal weights": bt.metrics(even, cash), HSI: bt.metrics(bench[h.index], cash)}).T
     past["Beta"] = [bt.beta(z, bench[h.index]) for z in (ours, even, bench[h.index])]
     full = r[names].dropna()
-    stress = {k: sum(w[n] * shock(cfg, k, n) for n in names) for k in cfg["shocks"]}
-    stress |= {k: float(((1 + full[(full.index > a) & (full.index <= b)]).prod() - 1) @ v) for k, (a, b) in cfg["episodes"].items()}
+    stress = {k: float(((1 + full[(full.index > a) & (full.index <= b)]).prod() - 1) @ v) for k, (a, b) in cfg["episodes"].items()}
     lean = {n: t.Market[n] if n in ("LENOVO", "BYD") else t.Blend[n] for n in names}
     what_if = {"Base case": avg("Blend"), "25% trust in our view": .25 * view + .75 * market, "75% trust in our view": .75 * view + .25 * market,
                "Growth halved": .5 * avg("Growth halved") + .5 * market, "Lenovo and BYD only earn the market's return": sum(w[n] * lean[n] for n in names),
@@ -141,18 +135,24 @@ def holdout(cfg, gates):
 
     from run import open_holdout
     key = hashlib.sha256((ROOT / "config.yaml").read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:12]
-    clean = open_holdout(key)
-    used = {n for w in cfg["portfolios"].values() for n in w} - {"CASH"}
+    used = sorted({n for w in cfg["portfolios"].values() for n in w} - {"CASH"})
     ticker = {n: cfg["assets"][n]["ticker"] if n in cfg["assets"] else screen.NAMES[n][0] for n in used}
     px = yf.download([*ticker.values(), cfg["benchmark"]], start="2025-12-01", auto_adjust=True, progress=False)["Close"]
     w = to_weekly(drop_bad_ticks(px))
-    w = w[w.index >= cfg["holdout_start"]].fillna(0)
+    w = w[w.index >= cfg["holdout_start"]]
+    if len(w) == 0 or w.isna().any().any():                 # stop before the opening is logged, not after
+        raise SystemExit(f"Prices are missing, so 2026 was not opened: {w.isna().sum()[lambda x: x > 0].to_dict()}")
+    clean = open_holdout(key)
     r = pd.DataFrame({**{n: w[t] for n, t in ticker.items()}, "CASH": cfg["backtest"]["cash_rate"] / WEEKS}, index=w.index)
-    out = {n: held(r, p, cfg) for n, p in cfg["portfolios"].items()} | {HSI: w[cfg["benchmark"]].values}
+    out = {n: held(r, p, cfg) for n, p in cfg["portfolios"].items()}
+    out |= {"Equal weights, same assets": held(r, dict.fromkeys(used, 1 / len(used)), cfg), HSI: w[cfg["benchmark"]].values}
     t = pd.DataFrame({n: {"Return so far": np.prod(1 + v) - 1, "Volatility": v.std(ddof=1) * WEEKS**.5, "Worst fall": bt.drawdown(v).min()} for n, v in out.items()}).T
-    t["Within the limit"] = ["" if n == HSI else "PASS" if t.loc[n, "Worst fall"] >= gates["holdout_drawdown_min"] else "FAIL" for n in t.index]
+    t["Within the limit"] = ["" if n not in cfg["portfolios"] else "PASS" if t.loc[n, "Worst fall"] >= gates["holdout_drawdown_min"] else "FAIL" for n in t.index]
     print(t.to_string(), "" if clean else "\nThe settings changed after 2026 was first opened, so this is no longer an unseen test.")
     t.to_csv(ROOT / "research" / "holdout_2026.csv", float_format="%.4f")
+    each = pd.DataFrame({"Return so far": (1 + r).prod() - 1, "Worst fall": {n: bt.drawdown(r[n].values).min() for n in r}})
+    each.to_csv(ROOT / "research" / "holdout_2026_assets.csv", float_format="%.4f")
+    print(f"\n{len(r)} weeks to {r.index[-1].date()}\n{each.round(4).to_string()}")
     return t
 
 
